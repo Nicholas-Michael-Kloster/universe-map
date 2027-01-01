@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nuclide-universe-map"
-version = "4.0.0"
-description = "Multi-scale 3D Universe Map: 361,119 real NASA/ESA/LIGO/MPC cosmic objects across 8 scales (Earth orbit to Planck 2018 CMB), 6 SymPy proofs, SQLite/Parquet data lake, and zero-CDN WebGL2 Living Cosmos Observatory."
+version = "5.0.0"
+description = "Multi-scale 3D Universe Map: 361,119 real NASA/ESA/LIGO/MPC cosmic objects across 8 scales (Earth orbit to Planck 2018 CMB), 10 SymPy proofs, SQLite/Parquet data lake, and Living Cosmos v5.0 Obsidian 6-DOF Cockpit + Embedded GEM-N Ship Computer."
 readme = "README.md"
 license = {text = "GPL-3.0-or-later"}
 requires-python = ">=3.10"

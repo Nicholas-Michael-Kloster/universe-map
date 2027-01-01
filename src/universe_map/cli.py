@@ -143,7 +143,7 @@ def make_handler(directory: Path):
         def end_headers(self) -> None:
             self.send_header(
                 "Content-Security-Policy",
-                "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'",
+                "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self'; object-src 'none'; base-uri 'none'",
             )
             self.send_header("X-Content-Type-Options", "nosniff")
             super().end_headers()

@@ -440,9 +440,9 @@
         outColor = vec4(col, uAlpha);
       } else {
         // --- TRANSLUCENT HELIOPAUSE SHELL (120 AU) ---
-        float rim = pow(1.0 - ndv, 2.2);
+        float rim = pow(1.0 - ndv, 2.8);
         vec3 col = mix(vec3(0.22, 0.56, 1.0), vec3(0.95, 0.32, 0.64), 0.5 + 0.5 * vLocal.x);
-        outColor = vec4(col * (0.35 + rim * 1.4), uAlpha * (0.04 + rim * 0.32));
+        outColor = vec4(col * (0.28 + rim * 1.35), uAlpha * (0.015 + rim * 0.24));
       }
     }
   `;
@@ -738,13 +738,13 @@
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
         this._drawDisk(mvp, [0, 0, 0], rx, ry, rSun * 4.4, 3.0, solarAlpha * 0.85, time);
 
-        // Translucent 3D Heliopause Bow-Shock Shell at 120 AU: render ONLY when camera is outside it so velvet space stays pure black!
+        // Translucent 3D Heliopause Bow-Shock Shell at 120 AU: render ONLY when camera is cleanly outside it!
         const eyeDist = Math.hypot(eye[0], eye[1], eye[2]);
         const rHelio = rUnit(7.76);
-        if (rHelio > 0.8 && eyeDist > rHelio * 1.12) {
+        if (rHelio > 0.8 && eyeDist > rHelio * 1.55) {
           gl.enable(gl.CULL_FACE);
           gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-          this._drawSphere(mvp, eye, [0, 0, 0], rHelio, 4.0, solarAlpha * 0.55, [0.3, 0.6, 1.0], [0.9, 0.3, 0.6], 0.0, time);
+          this._drawSphere(mvp, eye, [0, 0, 0], rHelio, 4.0, solarAlpha * 0.42, [0.3, 0.6, 1.0], [0.9, 0.3, 0.6], 0.0, time);
           gl.disable(gl.CULL_FACE);
         }
       }

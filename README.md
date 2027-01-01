@@ -1,6 +1,6 @@
-# Nuclide Research ||| Multi-Scale Universe Map (`Living Cosmos v4.0 HDR`)
+# Nuclide Research ||| Multi-Scale Universe Map (`Living Cosmos v5.0 Obsidian Cockpit`)
 
-Unified `8`-scale astrometric data lake (`361,119` local cosmic objects + `1,934,187`-row / `2.00+ GiB` Drive deep archive from `10^4 m` Earth orbit to the `45.355 Gly` ESA Planck 2018 CMB horizon), `10`-theorem `SymPy` formal proof packet (`U1..U10`, `0` symbolic residual), `5` Obsidian Optical Studio cosmological atlas plates, and a zero-CDN **Living Cosmos v4.0 HDR** multi-pass `WebGL2` 3D Observatory.
+Unified `8`-scale astrometric data lake (`361,119` local cosmic objects + `1,934,187`-row / `2.00+ GiB` Drive deep archive from `10^4 m` Earth orbit to the `45.355 Gly` ESA Planck 2018 CMB horizon), `10`-theorem `SymPy` formal proof packet (`U1..U10`, `0` symbolic residual), `5` Obsidian Optical Studio cosmological atlas plates, and a zero-CDN **Living Cosmos v5.0** multi-pass HDR `WebGL2` 6-DOF Spaceflight Cockpit with an embedded **GEM-N Ship Computer** (YouTube Holoscreen Mini-TV, Live 3D Social Postcard Broadcast, and interactive `gem-n>` flight shell).
 
 Mapping the observable universe inside a single coordinate engine faces concrete physical and numerical barriers: `22` orders of magnitude in radial distance break standard `float32` depth buffers, while optical/NIR extragalactic surveys suffer systematic voids behind Milky Way dust (`|b| < 10 deg`, the Zone of Avoidance) and Lutz-Kelker parallax bias (`SNR < 5`). This repository pairs an `ICRS / Galactic / Supergalactic / Planck18 LambdaCDM` SQLite + Apache Parquet pipeline with bijective radial log-compression (`u(r) = log10(1 + r / r_0)`), live `+/- 100 kyr` 3D stellar proper-motion drift, empirical `1.60M`-orbit Kirkwood resonance mapping, calibrated NASA JWST + Hubble sky footprints, a 3D geodesic distance & light-travel ruler, and a live Planck blackbody spectrum visualizer bundled right in `web/`.
 
@@ -20,23 +20,27 @@ Mapping the observable universe inside a single coordinate engine faces concrete
            +-------------------------+-------------------------+
            v                                                   v
   +----------------------------------+   +---------------------------------+
-  | Unified Space Data Lake          |   | Living Cosmos v3.0 WebGL2 3D    |
-  | - universe.sqlite (FTS5 + spatial)|-->| - 251,398 live GPU objects      |
-  | - 8 Snappy Apache Parquet tables |   | - 15 morphing 3D constellations |
-  | - 5 Cosmological Atlas Plates    |   | - 6.5k Kirkwood/Trojan/TNOs     |
+  | Unified Space Data Lake          |   | Living Cosmos v5.0 WebGL2 6-DOF |
+  | - universe.sqlite (FTS5 + spatial)|-->| - 251,398 HDR ACES GPU objects  |
+  | - 8 Snappy Apache Parquet tables |   | - 6-DOF WASD/Warp + 12 Beacons  |
+  | - 5 Cosmological Atlas Plates    |   | - GEM-N Ship Computer (YT/Comms)|
   | - CLI: stats/search/cone/shell   |   | - 1.7k JWST/HST, Ruler, Audio   |
   +----------------------------------+   +---------------------------------+
 ```
 
-## Live WebGL2 HDR Observatory Captures (`Living Cosmos v4.0`)
+## Live WebGL2 Obsidian Cockpit & Embedded GEM-N Captures (`Living Cosmos v5.0`)
 
-| Scale 1: 3D Rayleigh Earth & `17,019` CelesTrak Orbits | Scale 2: Volumetric Sun Corona, Planets & Kirkwood Belt |
+| Scale 1: Sleek Obsidian Flight Cockpit & Rayleigh Earth (`17,019` Orbits) | Scale 4: 6-DOF Hyperdrive + Floating `GEM-N` YouTube Mini-TV |
 | :---: | :---: |
-| ![Scale 1: 3D Rayleigh Earth & CelesTrak Orbits](media/v4_earth_rayleigh.webp) | ![Scale 2: Volumetric Sun Corona & Solar System](media/v4_solar_corona.webp) |
+| ![Scale 1: Sleek Obsidian Earth Cockpit](media/v5_obsidian_earth_cockpit.webp) | ![Scale 4: 6-DOF Milky Way + GEM-N Mini-TV](media/v5_gemn_mini_tv_milkyway.webp) |
 
-| Scale 4: 4-Arm Milky Way, Sgr A* Kerr Ring & `+75 kyr` Drift | Scale 6: Full-Bleed Cinema Mode Cosmic Web & Planck CMB |
+| `GEM-N Comms`: Live `1200x675` HDR Postcard & Social Broadcast | `GEM-N OS`: Interactive `gem-n>` Flight Shell & Saturn Beacon Lock |
 | :---: | :---: |
-| ![Scale 4: Volumetric Milky Way Spiral & Sgr A*](media/v4_milky_way_sgra.webp) | ![Scale 6: Cosmic Web Full-Bleed Cinema Mode](media/v4_cosmic_web_cinema.webp) |
+| ![GEM-N Comms Live Social Postcard](media/v5_gemn_comms_postcard.webp) | ![GEM-N OS Flight Terminal & Saturn](media/v5_gemn_os_terminal_saturn.webp) |
+
+| Scale 2: Volumetric Sun Corona, Planets & Kirkwood Belt (`v4.0 HDR`) | Scale 6: Full-Bleed Cinema Mode Cosmic Web & Planck CMB (`v4.0 HDR`) |
+| :---: | :---: |
+| ![Scale 2: Volumetric Sun Corona & Solar System](media/v4_solar_corona.webp) | ![Scale 6: Cosmic Web Full-Bleed Cinema Mode](media/v4_cosmic_web_cinema.webp) |
 
 ## Cosmological Atlas Plates (Generated Directly from Primary Data)
 
@@ -85,8 +89,14 @@ python3 -m venv .venv
 .venv/bin/universe-map serve --port 8790
 ```
 
-## Living Cosmos v4.0 HDR Graphics & Interactive Capabilities
+## Living Cosmos v5.0 Obsidian Flight Mechanics, Embedded GEM-N & HDR Shaders
 
+- **6-DOF Inertial Spaceflight & Sleek Obsidian Cockpit (`web/flight_v5.js`, `web/styles.css`):** Spring-damped zero-G `WASD` / `Arrow` / `Q-E` / `Space-C` thrusters, `Shift` Hyperdrive acceleration with dynamic FOV kick (`52 -> 66 deg`) and relativistic Blue/Pink speed-lines, `X` inertial brake, `R` origin re-center, `1..8` instant scale jumps, angular-momentum mouse orbit coasting, top-center sliding Galactic Heading Compass Tape (`l = 0..360 deg`, `SGR A* 0 deg`, pitch `b`), precision center reticle with throttle arcs, cursor 3D hover target-lock diamond, and a compact 3-tab Obsidian glass cockpit (`Scales | Optics | Mission`) leaving `> 76%` unobstructed 3D cosmos.
+- **12-Beacon Cosmic Exploration Codex (`Tab` / `Next Beacon`):** Lock and scan `12` canonical real-data landmarks across all `8` cosmic scales (`ISS (ZARYA)`, `Saturn`, `Voyager 1`, `Proxima Cen b`, `TRAPPIST-1 e`, `Sirius (HIP 32349)`, `Sagittarius A*`, `Crab Nebula (M1)`, `Orion Nebula (M42)`, `Andromeda (M31)`, `GW170817 Kilonova`, `Planck CMB Horizon`) with expanding dual-ring Obsidian scanner pulses, semantic progress bar, discovery toasts, and harmonic chime synthesis.
+- **Embedded `GEM-N ||| Ship Computer` (`web/gem_n_ship.js`, Shortcut `G`):** Draggable Obsidian cockpit workstation featuring three integrated apps:
+  1. **Holoscreen (In-Ship YouTube Monitor):** Privacy-enhanced `youtube-nocookie.com` 16:9 cockpit monitor (strict 11-char ID parser + strict CSP `frame-src` allowlist, zero external scripts) with `6` verified NASA/deep-space/lofi presets, custom URL/ID tuner, and a collapsible floating **Mini TV** corner PiP mode so pilots can watch while cruising in 6-DOF or Cinema Mode.
+  2. **Comms / Social Broadcast:** Captures live `1200x675` HDR `WebGL2` + HUD spaceship postcards stamped with real Galactic coordinates and beacon counts, auto-fills an editable flight dispatch caption (`0..280` chars), downloads/copies PNG postcards, and launches official user-initiated post intents for **X**, **Bluesky**, **Threads**, **Reddit**, or native OS Share plus a local Ship Dispatch Log.
+  3. **GEM-N OS Terminal:** Live 4-tile ship telemetry readout, interactive `gem-n>` flight command shell (`status`, `fly <name>`, `scale <1..8>`, `beacon`, `yt <url|id|stop>`, `pip`, `snap`, `post <msg>`, `drift <kyr>`, `cinema`, `audio`), and a persistent local Captain's Log.
 - **Multi-Pass HDR FBO Bloom & ACES Filmic Tone Mapping (`web/graphics_v4.js`):** Offscreen `RGBA16F` (automatic `RGBA8` fallback) scene FBO -> soft-knee bright-pass extraction -> dual-scale 9-tap separable Gaussian optical bloom -> Stephen Hill ACES Filmic RRT+ODT tone mapping + optical vignette + Jimenez interleaved gradient blue-noise dithering.
 - **Procedural 3D Volumetric Celestial Shaders:** 3D Rayleigh-scattered Planet Earth (continents, specular oceans, swirling clouds, golden nightside city lights, cyan atmospheric limb) in Scale 1; granulated Eddington limb-darkened Volumetric Sun, 3D shaded planets, tilted Saturn Cassini Rings, and translucent 120 AU Heliopause shell in Scale 2; Volumetric 4-Arm Milky Way Spiral Disk with golden bar, H-alpha nebulae, dark dust lanes, and a relativistic Doppler-beamed Kerr Black Hole shadow & photon ring at Sagittarius A* in Scale 4; plus optical depth-of-field scale-shedding Airy/4-point diffraction-spike stars.
 - **Cinema Mode (`H` key) & Direct 3D Click-to-Select:** Toggle full-bleed 100% viewport Cinema Mode or click any landmark directly in the 3D scene to fly there, plot its Planck spectrum, and trigger its audio signature.

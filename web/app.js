@@ -1,13 +1,13 @@
-/* Nuclide Research ||| Living Cosmos v3.0 3D Multi-Scale Universe Observatory
+/* Nuclide Research ||| Living Cosmos v5.0 - Sleek Obsidian 6-DOF Flight & HDR Observatory
  * Zero external CDNs. Strict CSP compliant.
  * Features:
- *   - 243,198+ GPU WebGL2 cosmic objects (Dual Log-Continuum & True Euclidean Linear Shell)
- *   - Real 50,331,648-pixel ESA Planck 2018 SMICA CMB spherical sky dome
- *   - 15 real 3D IAU constellations + 2,000 Gaia DR3 stars with +/-100,000 yr Deep-Time 3D Drift (SymPy U7)
- *   - 6,500 real 1.60M-MPCORB Main Belt, Hilda 3:2, Jupiter L4/L5 Trojans & Kuiper Belt TNOs (SymPy U8)
- *   - Calibrated Level-3 NASA JWST & Hubble Space Telescope sky survey footprints
- *   - Live 3D Geodesic Distance & Light-Travel Ruler (A -> B), Planck Blackbody Spectrum B_lambda(T) (SymPy U9),
- *     10-Chapter Powers-of-Ten Cosmic Voyage, and Web Audio Cosmic Sonification
+ *   - 251,398+ GPU WebGL2 cosmic objects (Dual Log-Continuum & True Euclidean Linear Shell)
+ *   - Real 50,331,648-pixel ESA Planck 2018 SMICA CMB spherical sky dome + RGBA16F HDR ACES Bloom
+ *   - 3D Volumetric Celestial Bodies (Rayleigh Earth, Solar Corona, Saturn Cassini Rings, Milky Way Spiral, Sgr A*)
+ *   - True 6-DOF inertial WASD/QE/Space-C/Shift-Hyperdrive flight, angular-momentum orbit coasting,
+ *     Galactic heading compass tape, 3D hover target-lock, relativistic warp streaks, and 12-Beacon Discovery Codex
+ *   - 15 real 3D IAU constellations + 2,000 Gaia DR3 stars (+/-100 kyr Drift, SymPy U7), 6,500 MPCORB Kirkwood/TNOs (U8),
+ *     Calibrated Level-3 JWST & HST footprints, 3D Geodesic Ruler, Planck Blackbody B_lambda(T) (U9), and Web Audio
  */
 (function () {
   "use strict";
@@ -16,6 +16,21 @@
   const CMB_LOG_U = Math.log10(1.0 + 13905.8e6 / LOG_R0_PC);
   const LY_PER_PC = 3.261563777;
   const WIEN_B_NM_K = 2897771.955;
+
+  const STAR_ALIASES = {
+    sirius: "HIP 32349",
+    canopus: "HIP 30438",
+    betelgeuse: "HIP 27989",
+    rigel: "HIP 24436",
+    vega: "HIP 91262",
+    procyon: "HIP 37279",
+    altair: "HIP 97649",
+    antares: "HIP 80763",
+    "alpha centauri": "HIP 71683",
+    "crab nebula": "M1 (NGC1952)",
+    "orion nebula": "M42 (NGC1976)",
+    andromeda: "M31 (NGC0224)",
+  };
 
   const SCALE_PRESETS = [
     { id: 1, name: "Earth Orbit", u: 1.92, camDist: 4.9, desc: "LEO / MEO / GEO Satellites" },
@@ -231,8 +246,29 @@
     updateScale(uFocus) {
       if (!this.active || !this.filter || !this.ctx) return;
       const norm = Math.max(0, Math.min(1, (uFocus - 1.5) / 19.6));
-      const cutoff = 220 + (1.0 - norm * 0.55) * 480;
-      this.filter.frequency.setTargetAtTime(cutoff, this.ctx.currentTime, 0.2);
+      this.baseCutoff = 220 + (1.0 - norm * 0.55) * 480;
+      this.filter.frequency.setTargetAtTime(this.baseCutoff, this.ctx.currentTime, 0.2);
+    }
+    updateWarp(warpFactor) {
+      if (!this.active || !this.filter || !this.ctx) return;
+      const base = this.baseCutoff || 360;
+      this.filter.frequency.setTargetAtTime(base + warpFactor * 520, this.ctx.currentTime, 0.12);
+    }
+    playBeaconChime() {
+      if (!this.active) return;
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [587.33, 880.0, 1174.66].forEach((freq, i) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.connect(g); g.connect(ctx.destination);
+        osc.type = "sine"; osc.frequency.value = freq;
+        const t0 = now + i * 0.055;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(0.09, t0 + 0.018);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.48);
+        osc.start(t0); osc.stop(t0 + 0.50);
+      });
     }
     playObjectCue(obj, force = false) {
       if (!force && !this.active) return;
@@ -713,6 +749,10 @@
   const zoeBuf = createZoeBandBuffers();
   const hdrPipeline = window.LivingCosmosV4 ? new window.LivingCosmosV4.HDRBloomPipeline(gl) : null;
   const celestialVolumes = window.LivingCosmosV4 ? new window.LivingCosmosV4.CelestialVolumeRenderer(gl) : null;
+  const flight = window.LivingCosmosFlight ? new window.LivingCosmosFlight.FlightController() : null;
+  let gemNShip = null;
+  let pendingPostcardCb = null;
+  let lastFreeFlightState = false;
   let lastMvp = null;
   let constBuf = { vao: null, vbo: null, count: 0 };
   let orbitBuf = { vao: null, vbo: null, count: 0 };
@@ -803,49 +843,84 @@
     }
   }
 
-  // Camera Interaction + Direct 3D Click-to-Select Landmark
-  let downX = 0, downY = 0;
+  // Camera Interaction + Angular-Momentum Coasting + 3D Hover Target-Lock & Click-to-Scan
+  let downX = 0, downY = 0, lastMoveMs = performance.now();
+  function findLandmarkAtCursor(cx, cy, maxDistPx = 25) {
+    if (!lastMvp || !state.landmarks.length) return null;
+    let best = null, bestD = maxDistPx;
+    const activePreset = activePresetForU(state.uFocus);
+    for (let i = 0; i < state.landmarks.length; i++) {
+      const obj = state.landmarks[i];
+      if (Math.abs(obj.scale_id - activePreset.id) > 1) continue;
+      const bit = 1 << (obj.scale_id - 1);
+      if ((state.scaleMask & bit) === 0) continue;
+      const [wx, wy, wz, vis] = mapWorldPosition(obj.ux, obj.uy, obj.uz, state.uFocus, state.linearMode);
+      if (vis < 0.5) continue;
+      const p = projectPoint(lastMvp, wx, wy, wz, widthCss, heightCss);
+      if (!p) continue;
+      const d = Math.hypot(p.sx - cx, p.sy - cy);
+      if (d < bestD) { bestD = d; best = obj; }
+    }
+    return best;
+  }
+
   canvas.addEventListener("pointerdown", (e) => {
     state.dragging = true;
     downX = state.lastX = e.clientX;
     downY = state.lastY = e.clientY;
+    lastMoveMs = performance.now();
+    if (flight) { flight.yawVel = 0; flight.pitchVel = 0; }
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener("pointermove", (e) => {
-    if (!state.dragging) return;
-    const dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
-    state.lastX = e.clientX;
-    state.lastY = e.clientY;
-    state.targetYaw -= dx * 0.0055;
-    state.yaw = state.targetYaw;
-    state.targetPitch = Math.max(-1.48, Math.min(1.48, state.targetPitch + dy * 0.0055));
-    state.pitch = state.targetPitch;
+    if (flight) { flight.mouseX = e.clientX; flight.mouseY = e.clientY; }
+    if (state.dragging) {
+      const nowMs = performance.now();
+      const moveDt = Math.max(0.014, (nowMs - lastMoveMs) / 1000.0);
+      lastMoveMs = nowMs;
+      const dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
+      const dYaw = -dx * 0.0055;
+      const dPitch = dy * 0.0055;
+      state.targetYaw += dYaw;
+      state.yaw = state.targetYaw;
+      state.targetPitch = Math.max(-1.48, Math.min(1.48, state.targetPitch + dPitch));
+      state.pitch = state.targetPitch;
+      if (flight) {
+        flight.hovered = null;
+        flight.yawVel = Math.max(-2.8, Math.min(2.8, (dYaw / moveDt) * 0.42 + flight.yawVel * 0.58));
+        flight.pitchVel = Math.max(-2.0, Math.min(2.0, (dPitch / moveDt) * 0.42 + flight.pitchVel * 0.58));
+      }
+      return;
+    }
+    if (flight) {
+      flight.hovered = findLandmarkAtCursor(e.clientX, e.clientY, 24);
+    }
   });
   canvas.addEventListener("pointerup", (e) => {
     state.dragging = false;
-    if (Math.hypot(e.clientX - downX, e.clientY - downY) < 5 && lastMvp && state.landmarks.length) {
-      let best = null, bestD = 26;
-      const activePreset = activePresetForU(state.uFocus);
-      for (let i = 0; i < state.landmarks.length; i++) {
-        const obj = state.landmarks[i];
-        if (Math.abs(obj.scale_id - activePreset.id) > 1) continue;
-        const [wx, wy, wz, vis] = mapWorldPosition(obj.ux, obj.uy, obj.uz, state.uFocus, state.linearMode);
-        if (vis < 0.5) continue;
-        const p = projectPoint(lastMvp, wx, wy, wz, widthCss, heightCss);
-        if (!p) continue;
-        const d = Math.hypot(p.sx - e.clientX, p.sy - e.clientY);
-        if (d < bestD) { bestD = d; best = obj; }
-      }
-      if (best) selectObject(best, true);
+    if (flight && performance.now() - lastMoveMs > 85) {
+      flight.yawVel = 0;
+      flight.pitchVel = 0;
     }
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) < 5) {
+      const hit = (flight && flight.hovered) || findLandmarkAtCursor(e.clientX, e.clientY, 26);
+      if (hit) selectObject(hit, true);
+    }
+  });
+  canvas.addEventListener("pointerleave", () => {
+    if (flight) flight.hovered = null;
   });
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
     if (e.shiftKey) {
       state.targetCamDist = Math.max(0.8, Math.min(11.0, state.targetCamDist * (1 + e.deltaY * 0.001)));
     } else {
-      state.targetUFocus = Math.max(1.2, Math.min(21.4, state.targetUFocus + e.deltaY * 0.0032));
+      const deltaU = e.deltaY * 0.0032;
+      state.targetUFocus = Math.max(1.2, Math.min(21.4, state.targetUFocus + deltaU));
       zoomSlider.value = state.targetUFocus.toFixed(2);
+      if (flight) flight.triggerScaleWarp(Math.min(0.65, Math.abs(deltaU) * 1.1));
       syncScaleUI();
     }
   }, { passive: false });
@@ -859,12 +934,98 @@
     return best;
   }
 
+  function syncFlightUI() {
+    const fm = document.getElementById("btn-flight-mode");
+    if (!fm || !flight) return;
+    fm.textContent = flight.freeFlight ? "6-DOF Pilot" : "Orbit Pilot";
+    fm.classList.toggle("active", !flight.freeFlight);
+    fm.classList.toggle("pink-active", flight.freeFlight);
+  }
+
+  function updateMissionUI() {
+    if (!flight || !window.LivingCosmosFlight) return;
+    const beacons = window.LivingCosmosFlight.COSMIC_BEACONS;
+    const foundN = flight.discovered.size;
+    const totalN = beacons.length;
+    const progTxt = document.getElementById("mission-progress-txt");
+    if (progTxt) progTxt.textContent = `${foundN} / ${totalN}`;
+    const progBar = document.getElementById("mission-progress");
+    if (progBar) { progBar.max = totalN; progBar.value = foundN; }
+    const dockDisc = document.getElementById("dock-discoveries");
+    if (dockDisc) dockDisc.textContent = `${foundN}/${totalN}`;
+    document.querySelectorAll(".beacon-item").forEach((el) => {
+      const done = flight.discovered.has(el.dataset.beaconId);
+      el.classList.toggle("scanned", done);
+      const badge = el.querySelector(".beacon-badge");
+      if (badge) badge.textContent = done ? "SCANNED" : `S${el.dataset.scale}`;
+    });
+  }
+
+  function renderBeaconList() {
+    const list = document.getElementById("beacon-list");
+    if (!list || !window.LivingCosmosFlight) return;
+    list.innerHTML = "";
+    for (const b of window.LivingCosmosFlight.COSMIC_BEACONS) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "beacon-item";
+      btn.dataset.beaconId = b.id;
+      btn.dataset.scale = String(b.scale);
+      const info = document.createElement("div");
+      const nm = document.createElement("div");
+      nm.className = "beacon-name";
+      nm.textContent = b.label;
+      const sub = document.createElement("div");
+      sub.className = "beacon-sub";
+      sub.textContent = b.tag;
+      info.appendChild(nm);
+      info.appendChild(sub);
+      const badge = document.createElement("span");
+      badge.className = "beacon-badge";
+      badge.textContent = `S${b.scale}`;
+      btn.appendChild(info);
+      btn.appendChild(badge);
+      btn.addEventListener("click", () => flyToBeacon(b));
+      list.appendChild(btn);
+    }
+    updateMissionUI();
+  }
+
+  async function findAndSelectQuery(rawQuery, fallbackScaleId = null) {
+    const qNorm = STAR_ALIASES[rawQuery.trim().toLowerCase()] || rawQuery.trim();
+    const ql = qNorm.toLowerCase();
+    let found = state.landmarks.find((o) => (o.name || "").toLowerCase().includes(ql) || (o.alt_name || "").toLowerCase().includes(ql));
+    if (!found) {
+      try {
+        const resp = await fetch(`/api/search?q=${encodeURIComponent(qNorm)}&limit=1`);
+        if (resp.ok) { const d = await resp.json(); if (d.results?.length) found = d.results[0]; }
+      } catch (_err) {}
+    }
+    if (found) {
+      selectObject(found, true);
+    } else if (fallbackScaleId) {
+      jumpToScale(fallbackScaleId);
+    }
+  }
+
+  function flyToBeacon(beacon) {
+    if (!beacon) return;
+    if (flight) {
+      const preset = SCALE_PRESETS.find((p) => p.id === beacon.scale);
+      flight.triggerScaleWarp(preset ? preset.u - state.uFocus : 4.0);
+    }
+    findAndSelectQuery(beacon.query, beacon.scale);
+  }
+
   function syncScaleUI() {
     const p = activePresetForU(state.targetUFocus);
     const rPc = LOG_R0_PC * (Math.pow(10, state.targetUFocus) - 1);
-    document.getElementById("dock-scale-name").textContent = `Scale ${p.id}: ${p.name}`;
-    document.getElementById("dock-scale-dist").textContent = `Radius ~ ${formatDistancePc(rPc)}`;
-    document.getElementById("dock-logr").textContent = state.targetUFocus.toFixed(2);
+    const nameEl = document.getElementById("dock-scale-name");
+    if (nameEl) nameEl.textContent = `Scale ${p.id}: ${p.name}`;
+    const distEl = document.getElementById("dock-scale-dist");
+    if (distEl) distEl.textContent = `Radius ~ ${formatDistancePc(rPc)}`;
+    const logrEl = document.getElementById("dock-logr");
+    if (logrEl) logrEl.textContent = state.targetUFocus.toFixed(2);
     const cc = document.getElementById("cinema-caption");
     if (cc) cc.textContent = `Scale ${p.id}: ${p.name} · Radius ~ ${formatDistancePc(rPc)}`;
     document.querySelectorAll(".scale-jump-btn").forEach((btn) => {
@@ -892,6 +1053,11 @@
   function jumpToScale(id) {
     const preset = SCALE_PRESETS.find((p) => p.id === id);
     if (!preset) return;
+    if (flight) {
+      flight.triggerScaleWarp(preset.u - state.uFocus);
+      flight.offset = [0, 0, 0];
+      flight.vel = [0, 0, 0];
+    }
     state.targetUFocus = preset.u;
     state.targetCamDist = preset.camDist;
     zoomSlider.value = preset.u.toFixed(2);
@@ -952,7 +1118,16 @@
     }
     const u = Math.hypot(obj.ux ?? obj.ux_log ?? 0, obj.uy ?? obj.uy_log ?? 0, obj.uz ?? obj.uz_log ?? 0);
     if (flyCamera && u > 0.5) {
+      const targetPreset = SCALE_PRESETS.find((p) => p.id === obj.scale_id) || activePresetForU(u);
+      if (flight) {
+        flight.triggerScaleWarp(u - state.uFocus);
+        flight.freeFlight = false;
+        flight.offset = [0, 0, 0];
+        flight.vel = [0, 0, 0];
+        syncFlightUI();
+      }
       state.targetUFocus = Math.max(1.2, Math.min(21.4, u));
+      if (targetPreset) state.targetCamDist = targetPreset.camDist;
       zoomSlider.value = state.targetUFocus.toFixed(2);
       const gx = obj.ux ?? obj.ux_log ?? 1, gy = obj.uy ?? obj.uy_log ?? 0, gz = obj.uz ?? obj.uz_log ?? 0;
       state.targetYaw = Math.atan2(gy, gx) + 0.35;
@@ -960,6 +1135,9 @@
       syncScaleUI();
     }
     renderInspector(obj);
+    const scanRes = flight ? flight.registerScan(obj) : null;
+    updateMissionUI();
+    if (scanRes && scanRes.isNew) audio.playBeaconChime();
     audio.playObjectCue(obj, false);
   }
 
@@ -1199,18 +1377,19 @@
     });
   }
 
-  // Search Engine
+  // Search Engine (with friendly star/nebula aliases)
   let searchTimer = null;
   async function runSearch(q) {
     const trimmed = q.trim();
     if (!trimmed) { searchResults.classList.remove("open"); return; }
+    const mapped = STAR_ALIASES[trimmed.toLowerCase()] || trimmed;
     let hits = [];
     try {
-      const resp = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}&limit=18`);
+      const resp = await fetch(`/api/search?q=${encodeURIComponent(mapped)}&limit=18`);
       if (resp.ok) { const data = await resp.json(); hits = data.results || []; }
     } catch (_err) {}
     if (!hits.length) {
-      const ql = trimmed.toLowerCase();
+      const ql = mapped.toLowerCase();
       hits = state.landmarks.filter((o) => (o.name || "").toLowerCase().includes(ql) || (o.alt_name || "").toLowerCase().includes(ql)).slice(0, 18);
     }
     searchResults.innerHTML = "";
@@ -1314,10 +1493,76 @@
   }
   document.getElementById("btn-cinema").addEventListener("click", () => setCinemaMode(!state.cinemaMode));
   document.getElementById("btn-cinema-exit").addEventListener("click", () => setCinemaMode(false));
+
+  // v5.0 Obsidian Flight Deck & 12-Beacon Controls
+  const btnNextBeacon = document.getElementById("btn-next-beacon");
+  if (btnNextBeacon) {
+    btnNextBeacon.addEventListener("click", () => {
+      if (flight) flyToBeacon(flight.nextUnvisitedBeacon());
+    });
+  }
+  const btnFlightMode = document.getElementById("btn-flight-mode");
+  if (btnFlightMode) {
+    btnFlightMode.addEventListener("click", () => {
+      if (!flight) return;
+      flight.freeFlight = !flight.freeFlight;
+      if (!flight.freeFlight) flight.resetOrigin();
+      syncFlightUI();
+    });
+  }
+  const btnResetPos = document.getElementById("btn-reset-pos");
+  if (btnResetPos) {
+    btnResetPos.addEventListener("click", () => {
+      if (flight) { flight.resetOrigin(); flight.freeFlight = false; syncFlightUI(); }
+      const p = activePresetForU(state.targetUFocus);
+      state.targetCamDist = p.camDist;
+    });
+  }
+
+  const FLIGHT_KEYS = new Set([
+    "KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "KeyC", "KeyX",
+    "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "ShiftLeft", "ShiftRight",
+  ]);
   window.addEventListener("keydown", (e) => {
-    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
-    if (e.key === "h" || e.key === "H") setCinemaMode(!state.cinemaMode);
-    if (e.key === "Escape" && state.cinemaMode) setCinemaMode(false);
+    const inInput = e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA");
+    if (inInput) {
+      if (e.key === "Escape") { e.target.blur(); searchResults.classList.remove("open"); }
+      return;
+    }
+    if (e.key === "/") {
+      e.preventDefault();
+      searchInput.focus();
+      return;
+    }
+    if (e.key === "Tab") {
+      e.preventDefault();
+      if (flight) flyToBeacon(flight.nextUnvisitedBeacon());
+      return;
+    }
+    if (e.key === "h" || e.key === "H") { setCinemaMode(!state.cinemaMode); return; }
+    if (e.key === "g" || e.key === "G") { if (gemNShip) gemNShip.toggle(); return; }
+    if (e.key === "Escape" && state.cinemaMode) { setCinemaMode(false); return; }
+    if (e.key === "r" || e.key === "R") {
+      if (flight) { flight.resetOrigin(); flight.freeFlight = false; syncFlightUI(); }
+      const p = activePresetForU(state.targetUFocus);
+      state.targetCamDist = p.camDist;
+      return;
+    }
+    if (e.code >= "Digit1" && e.code <= "Digit8") {
+      jumpToScale(Number(e.code.slice(5)));
+      return;
+    }
+    if (FLIGHT_KEYS.has(e.code) && flight) {
+      if (e.code === "Space" || e.code.startsWith("Arrow")) e.preventDefault();
+      flight.onKeyDown(e.code);
+      syncFlightUI();
+    }
+  });
+  window.addEventListener("keyup", (e) => {
+    if (flight && FLIGHT_KEYS.has(e.code)) flight.onKeyUp(e.code);
+  });
+  window.addEventListener("blur", () => {
+    if (flight) flight.keys.clear();
   });
 
   const warpLevels = [
@@ -1342,10 +1587,22 @@
     document.getElementById("val-pt-gain").textContent = `${state.pointGain.toFixed(2)}x`;
   });
 
-  document.querySelectorAll(".panel-tab").forEach((tab) => {
+  // 3-Tab Left Flight Deck (Scales | Optics | Mission)
+  document.querySelectorAll(".left-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.dataset.ltab;
+      document.querySelectorAll(".left-tab").forEach((t) => t.classList.toggle("active", t === tab));
+      document.querySelectorAll(".left-pane").forEach((p) => p.classList.toggle("active", p.id === `lpane-${target}`));
+      const rb = document.querySelector(".rail-body");
+      if (rb) rb.scrollTop = 0;
+    });
+  });
+
+  // 3-Tab Right Telemetry Panel (Scanner | Physics | Archive)
+  document.querySelectorAll(".right-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       const target = tab.dataset.tab;
-      document.querySelectorAll(".panel-tab").forEach((t) => t.classList.toggle("active", t === tab));
+      document.querySelectorAll(".right-tab").forEach((t) => t.classList.toggle("active", t === tab));
       document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `pane-${target}`));
       const pb = document.querySelector(".panel-body");
       if (pb) pb.scrollTop = 0;
@@ -1353,17 +1610,7 @@
   });
 
   document.querySelectorAll(".quick-jump").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const q = btn.dataset.query, ql = q.toLowerCase();
-      let found = state.landmarks.find((o) => (o.name || "").toLowerCase().includes(ql));
-      if (!found) {
-        try {
-          const resp = await fetch(`/api/search?q=${encodeURIComponent(q)}&limit=1`);
-          if (resp.ok) { const d = await resp.json(); if (d.results?.length) found = d.results[0]; }
-        } catch (_err) {}
-      }
-      if (found) selectObject(found);
-    });
+    btn.addEventListener("click", () => findAndSelectQuery(btn.dataset.query));
   });
 
   document.getElementById("btn-mobile-layers").addEventListener("click", () => {
@@ -1398,6 +1645,15 @@
       }
     }
 
+    // 6-DOF Inertial Flight & Angular-Momentum Step
+    if (flight) {
+      flight.step(dt, state);
+      if (flight.freeFlight !== lastFreeFlightState) {
+        lastFreeFlightState = flight.freeFlight;
+        syncFlightUI();
+      }
+    }
+
     // Frame-rate independent smooth camera & scale easing (snaps crisply on low-FPS software renderers!)
     const easeK = rawDt > 0.20 ? 1.0 : (1.0 - Math.exp(-rawDt * 9.5));
     state.uFocus += (state.targetUFocus - state.uFocus) * easeK;
@@ -1407,15 +1663,26 @@
       state.pitch += (state.targetPitch - state.pitch) * easeK;
     }
 
+    const target = flight ? flight.offset : [0, 0, 0];
     const eye = [
-      state.camDist * Math.cos(state.pitch) * Math.cos(state.yaw),
-      state.camDist * Math.sin(state.pitch),
-      state.camDist * Math.cos(state.pitch) * Math.sin(state.yaw),
+      target[0] + state.camDist * Math.cos(state.pitch) * Math.cos(state.yaw),
+      target[1] + state.camDist * Math.sin(state.pitch),
+      target[2] + state.camDist * Math.cos(state.pitch) * Math.sin(state.yaw),
     ];
-    const proj = mat4Perspective((52 * Math.PI) / 180, widthCss / Math.max(heightCss, 1), 0.04, 120.0);
-    const view = mat4LookAt(eye, [0, 0, 0], [0, 1, 0]);
+    const fovDeg = flight ? flight.fovDeg : 52.0;
+    const proj = mat4Perspective((fovDeg * Math.PI) / 180, widthCss / Math.max(heightCss, 1), 0.04, 120.0);
+    const view = mat4LookAt(eye, target, [0, 1, 0]);
     const mvp = mat4Mul(proj, view);
     lastMvp = mvp;
+
+    if (flight) {
+      const velEl = document.getElementById("dock-velocity");
+      if (velEl) {
+        velEl.textContent = flight.formatSpeedLabel(state.uFocus);
+        velEl.classList.toggle("warp", flight.warpFactor > 0.28);
+      }
+      audio.updateWarp(flight.warpFactor);
+    }
 
     // Begin HDR Scene FBO (falls back seamlessly to screen FBO if unavailable)
     const useHdr = Boolean(hdrPipeline && hdrPipeline.ready && state.hdrBloom);
@@ -1521,10 +1788,10 @@
       hdrPipeline.endSceneAndCompose(state.bloomStrength, 1.15);
     }
 
-    // 5. Crisp 2D Landmark Labels, Solar Lagrange Markers, 3D Geodesic Ruler & Active Reticle
+    // 5. Crisp 2D Landmark Labels, Solar Lagrange Markers, 3D Geodesic Ruler & v5.0 Obsidian Flight HUD
     octx.clearRect(0, 0, widthCss, heightCss);
-    const padL = state.cinemaMode ? 24 : 280;
-    const padR = state.cinemaMode ? widthCss - 24 : widthCss - 335;
+    const padL = state.cinemaMode ? 24 : 268;
+    const padR = state.cinemaMode ? widthCss - 120 : widthCss - 410;
     if (state.showLabels && state.landmarks.length) {
       octx.font = "600 11px system-ui, sans-serif";
       const drawn = [];
@@ -1537,7 +1804,7 @@
         const [wx, wy, wz, vis] = mapWorldPosition(obj.ux, obj.uy, obj.uz, state.uFocus, state.linearMode);
         if (vis < 0.5) continue;
         const p = projectPoint(mvp, wx, wy, wz, widthCss, heightCss);
-        if (!p || p.sx < padL || p.sx > padR || p.sy < 82 || p.sy > heightCss - 102) continue;
+        if (!p || p.sx < padL || p.sx > padR || p.sy < 112 || p.sy > heightCss - 96) continue;
         let overlap = false;
         for (const d of drawn) {
           if (Math.abs(d.sx - p.sx) < 118 && Math.abs(d.sy - p.sy) < 22) { overlap = true; break; }
@@ -1558,7 +1825,7 @@
         const [wx, wy, wz, vis] = mapWorldPosition(lm.pos[0], lm.pos[1], lm.pos[2], state.uFocus, state.linearMode);
         if (vis < 0.5) continue;
         const p = projectPoint(mvp, wx, wy, wz, widthCss, heightCss);
-        if (!p || p.sx < 280 || p.sx > widthCss - 335 || p.sy < 82 || p.sy > heightCss - 102) continue;
+        if (!p || p.sx < padL || p.sx > padR || p.sy < 112 || p.sy > heightCss - 96) continue;
         octx.strokeStyle = lm.c; octx.lineWidth = 1.4;
         octx.strokeRect(p.sx - 4, p.sy - 4, 8, 8);
         octx.fillStyle = lm.c;
@@ -1613,6 +1880,55 @@
           octx.fillText(s.name, p.sx + 16, p.sy + 4);
         }
       }
+    }
+
+    // 5b. Living Cosmos v5.0 Obsidian Flight HUD (Galactic Compass Tape, Reticle, Hover Lock, Warp Streaks, Scanner Pulse, Toast)
+    if (flight) {
+      flight.drawFlightHUD(octx, widthCss, heightCss, state, mvp, mapWorldPosition, projectPoint, now * 0.001);
+    }
+
+    // 5c. Synchronous Live HDR + HUD Flight Postcard Snapshot (zero black frames, zero preserveDrawingBuffer overhead!)
+    if (pendingPostcardCb) {
+      const cb = pendingPostcardCb;
+      pendingPostcardCb = null;
+      try {
+        const pc = document.createElement("canvas");
+        pc.width = 1200;
+        pc.height = 675;
+        const pctx = pc.getContext("2d");
+        pctx.fillStyle = "#030407";
+        pctx.fillRect(0, 0, 1200, 675);
+        pctx.drawImage(canvas, 0, 0, 1200, 675);
+        pctx.drawImage(overlay, 0, 0, 1200, 675);
+        // Sleek Obsidian Flight Postcard Footer Strip
+        pctx.fillStyle = "rgba(4, 5, 9, 0.86)";
+        pctx.fillRect(0, 619, 1200, 56);
+        const triGrad = pctx.createLinearGradient(0, 619, 1200, 619);
+        triGrad.addColorStop(0.0, "#2563EB");
+        triGrad.addColorStop(0.5, "rgba(248,250,252,0.55)");
+        triGrad.addColorStop(1.0, "#EC4899");
+        pctx.fillStyle = triGrad;
+        pctx.fillRect(0, 619, 1200, 2);
+        pctx.fillStyle = "#F8FAFC";
+        pctx.font = "700 17px system-ui, sans-serif";
+        pctx.fillText("Nuclide Research |||  Living Cosmos v5.0", 24, 653);
+        const pPreset = activePresetForU(state.uFocus);
+        const rPc = LOG_R0_PC * (Math.pow(10, state.uFocus) - 1);
+        const lDeg = (((-state.yaw * 180) / Math.PI) % 360 + 360) % 360;
+        const bDeg = (state.pitch * 180) / Math.PI;
+        const locLbl = state.selected ? state.selected.name : `Scale ${pPreset.id}: ${pPreset.name}`;
+        const discN = flight ? flight.discovered.size : 0;
+        pctx.fillStyle = "#94A3B8";
+        pctx.font = "600 13px ui-monospace, monospace";
+        pctx.textAlign = "right";
+        pctx.fillText(
+          `${locLbl}  ·  ${formatDistancePc(rPc)}  ·  l ${lDeg.toFixed(1)}° b ${bDeg >= 0 ? "+" : ""}${bDeg.toFixed(1)}°  ·  Beacons ${discN}/12`,
+          1176,
+          652
+        );
+        const dataUrl = pc.toDataURL("image/png");
+        pc.toBlob((blob) => cb(dataUrl, blob), "image/png");
+      } catch (_err) {}
     }
 
     state.fpsFrames++;
@@ -1713,7 +2029,10 @@
       const totalGpu = state.pointCount + zonePtBuf.count + telePtBuf.count;
       document.getElementById("kpi-total").textContent = state.summary.total_lake_objects.toLocaleString();
       document.getElementById("kpi-webgl").textContent = totalGpu.toLocaleString();
-      document.getElementById("dock-visible-pts").textContent = totalGpu.toLocaleString();
+      const visPtsEl = document.getElementById("dock-visible-pts");
+      if (visPtsEl) visPtsEl.textContent = totalGpu.toLocaleString();
+      renderBeaconList();
+      syncFlightUI();
 
       const scaleList = document.getElementById("scale-list");
       scaleList.innerHTML = "";
@@ -1754,10 +2073,53 @@
 
       syncScaleUI();
       syncToggleButtons();
+
+      // Mount Embedded GEM-N Ship Computer (YouTube Holoscreen + Social Comms + GEM-N OS Shell)
+      if (window.LivingCosmosGemN) {
+        const bridge = {
+          getSnapshot: () => {
+            const p = activePresetForU(state.uFocus);
+            const rPc = LOG_R0_PC * (Math.pow(10, state.uFocus) - 1);
+            const lDeg = (((-state.yaw * 180) / Math.PI) % 360 + 360) % 360;
+            const bDeg = (state.pitch * 180) / Math.PI;
+            return {
+              scaleId: p.id,
+              scaleLabel: `Scale ${p.id}: ${p.name}`,
+              scaleDist: formatDistancePc(rPc),
+              selectedName: state.selected ? state.selected.name : "",
+              selectedDist: state.selected ? formatDistancePc(state.selected.dist_pc) : "",
+              lDeg,
+              bDeg,
+              freeFlight: Boolean(flight && flight.freeFlight),
+              fovDeg: flight ? flight.fovDeg : 52.0,
+              speedLabel: flight ? flight.formatSpeedLabel(state.uFocus) : "0.00 km/s",
+              discoveries: flight ? flight.discovered.size : 0,
+              totalBeacons: window.LivingCosmosFlight ? window.LivingCosmosFlight.COSMIC_BEACONS.length : 12,
+            };
+          },
+          flyToQuery: (q) => findAndSelectQuery(q),
+          jumpToScale: (n) => jumpToScale(n),
+          nextBeacon: () => { if (flight) flyToBeacon(flight.nextUnvisitedBeacon()); },
+          setDrift: (kyr) => {
+            state.driftPlaying = false;
+            state.deepTimeKyr = kyr;
+            deepTimeSlider.value = String(Math.round(kyr));
+            updateDeepTimeGeometry(kyr);
+          },
+          toggleCinema: () => setCinemaMode(!state.cinemaMode),
+          toggleAudio: () => {
+            const btn = document.getElementById("btn-audio");
+            if (btn) btn.click();
+          },
+          requestPostcard: (cb) => { pendingPostcardCb = cb; },
+        };
+        gemNShip = new window.LivingCosmosGemN.GemNShipComputer(bridge);
+      }
+
       banner.classList.add("hidden");
       requestAnimationFrame(frame);
     } catch (err) {
-      banner.textContent = `Error loading Living Cosmos v3.0: ${err.message}`;
+      banner.textContent = `Error loading Living Cosmos v5.0: ${err.message}`;
     }
   }
 
