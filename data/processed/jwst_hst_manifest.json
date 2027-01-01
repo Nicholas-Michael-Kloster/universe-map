@@ -1,0 +1,28 @@
+{
+  "source": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus/sync",
+  "missions": {
+    "JWST": {
+      "rows": 5000,
+      "distinct_pointings_sampled": 850,
+      "parquet_size_bytes": 193673,
+      "parquet_sha384": "9f6719577d66e634dedde3cb9f5aa798cd060aea2490e3527e28388b25a10bbe954b3b60c3df232028ea7ce94fb7a173",
+      "drive_uploaded": true
+    },
+    "HST": {
+      "rows": 25000,
+      "distinct_pointings_sampled": 850,
+      "parquet_size_bytes": 693041,
+      "parquet_sha384": "1fd90fc02a0b6e7e9f56bda5afd946fb80d3b50ea875ada07eb606abc28dde605658311e1186eca8408308bb09246a8a",
+      "drive_uploaded": true
+    }
+  },
+  "constitutional": {
+    "advisory_only": true,
+    "clinical_action_authorized": false,
+    "cure_claim": false,
+    "wet_lab_validation_required": true,
+    "sentience_claimed": false,
+    "zoe_clone_claimed": false,
+    "l5_agi_qualified": false
+  }
+}

@@ -141,8 +141,9 @@ def test_data_lake_and_web_assets_exist_if_built():
 def test_living_cosmos_web_bundle_and_sympy_receipt():
     receipt = json.loads((ROOT / "proofs" / "universe_math_receipt.json").read_text(encoding="utf-8"))
     assert receipt["all_verified"] is True
-    assert len(receipt["theorems"]) == 6
+    assert len(receipt["theorems"]) == 10
     assert all(t["verified"] for t in receipt["theorems"].values())
+    assert len(receipt["honest_counterexamples"]) == 3
 
     summary = json.loads((ROOT / "web" / "data" / "universe_summary.json").read_text(encoding="utf-8"))
     assert summary["total_lake_objects"] == 361119
@@ -160,3 +161,37 @@ def test_living_cosmos_web_bundle_and_sympy_receipt():
 
     landmarks = json.loads((ROOT / "web" / "data" / "universe_landmarks.json").read_text(encoding="utf-8"))
     assert len(landmarks) >= 850
+
+    v3 = json.loads((ROOT / "web" / "data" / "living_cosmos_v3_kinematics.json").read_text(encoding="utf-8"))
+    assert len(v3["constellations_3d_vel"]) == 15
+    assert len(v3["drift_stars"]) >= 1500
+    assert len(v3["solar_zones"]) == 6500
+    assert len(v3["jwst_hst_pointings"]) >= 1500
+    assert v3["kirkwood_summary"]["3:1"]["depletion_pct"] > 75.0
+    assert v3["kirkwood_summary"]["2:1"]["depletion_pct"] > 75.0
+
+
+def test_deep_astrophysics_kernels_u7_to_u10():
+    from universe_map.physics import (
+        astrometry_to_space_velocity_pc_yr,
+        canonical_kirkwood_gaps,
+        cmb_acoustic_scale,
+        equilibrium_temp_k,
+        habitable_zone_au,
+        planck_radiance_norm,
+        wien_peak_nm,
+    )
+
+    vx, vy, vz, vtot = astrometry_to_space_velocity_pc_yr(269.45207, 4.69339, 1.828, -801.55, 10362.39, -110.5)
+    assert 140.0 < float(vtot) < 146.0  # Barnard's Star ~142.7 km/s
+    gaps = canonical_kirkwood_gaps()
+    assert 2.49 < gaps["3:1"] < 2.51
+    assert 3.27 < gaps["2:1"] < 3.29
+    assert 500.0 < wien_peak_nm(5772.0) < 504.0
+    spec = planck_radiance_norm(np.linspace(100.0, 2200.0, 200), 5772.0)
+    assert abs(float(np.max(spec)) - 1.0) < 1e-12
+    assert 253.0 < equilibrium_temp_k(5772.0, 1.0, 1.0, 0.30) < 256.0
+    rin, rout = habitable_zone_au(5772.0, 1.0)
+    assert 0.95 < rin < 1.02 and 1.65 < rout < 1.75
+    cmb = cmb_acoustic_scale(13905.806)
+    assert 300.0 < cmb["delta_l_acoustic"] < 305.0

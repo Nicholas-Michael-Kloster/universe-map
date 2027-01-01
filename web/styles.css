@@ -695,6 +695,107 @@ input[type="range"] {
   line-height: 1.4;
 }
 
+/* Living Cosmos v3.0 Deep-Time Drift, Blackbody Spectrum & 3D Ruler */
+.drift-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mini-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(15, 20, 32, 0.9);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mini-pill:hover,
+.mini-pill.active {
+  border-color: var(--accent-pink-hi);
+  background: rgba(236, 72, 153, 0.25);
+  color: var(--text-primary);
+}
+
+.ins-actions {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.ins-actions .hud-btn {
+  flex: 1;
+  min-height: 28px;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.spectrum-wrap {
+  margin: 6px 0 8px 0;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(5, 7, 13, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.spectrum-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.spectrum-canvas {
+  width: 100%;
+  height: 68px;
+  display: block;
+  border-radius: 4px;
+}
+
+.ruler-card {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(18, 13, 28, 0.88);
+  border: 1px solid rgba(236, 72, 153, 0.5);
+}
+
+.ruler-card.hidden {
+  display: none;
+}
+
+.ruler-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent-pink-hi);
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.ruler-endpoints {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.ruler-metrics {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-blue-hi);
+  line-height: 1.45;
+}
+
 .mobile-only {
   display: none;
 }

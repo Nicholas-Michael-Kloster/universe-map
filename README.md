@@ -1,46 +1,50 @@
-# Nuclide Research ||| Multi-Scale Universe Map (`Living Cosmos v2.0`)
+# Nuclide Research ||| Multi-Scale Universe Map (`Living Cosmos v3.0`)
 
-Unified `8`-scale astrometric data lake (`361,119` real cosmic objects from `10^4 m` Earth orbit to the `45.35 Gly` ESA Planck 2018 CMB horizon), `6`-theorem `SymPy` formal proof packet, `3` Obsidian Optical Studio scientific atlas plates, and a zero-CDN hardware `WebGL2` **Living Cosmos v2.0** 3D Observatory.
+Unified `8`-scale astrometric data lake (`361,119` local cosmic objects + `1,934,187`-row / `2.00+ GiB` Drive deep archive from `10^4 m` Earth orbit to the `45.355 Gly` ESA Planck 2018 CMB horizon), `10`-theorem `SymPy` formal proof packet (`U1..U10`, `0` symbolic residual), `5` Obsidian Optical Studio cosmological atlas plates, and a zero-CDN hardware `WebGL2` **Living Cosmos v3.0** 3D Observatory.
 
-Mapping the observable universe inside a single coordinate engine encounters two concrete physical and numerical obstacles: `22` orders of magnitude in radial distance overflow standard `float32` depth buffers, while optical and near-infrared extragalactic surveys suffer severe selection voids behind Milky Way dust (`|b| < 10 deg`, the Zone of Avoidance) and Lutz-Kelker parallax bias (`SNR < 5`). This repository pairs an `ICRS / Galactic / Supergalactic / Planck18 LambdaCDM` SQLite + Apache Parquet pipeline with bijective radial log-compression (`u(r) = log10(1 + r / r_0)`), dual GPU projections (`Log Continuum` + `True Linear Euclidean Shell`), live empirical completeness and uncertainty maps, and a self-contained browser observatory bundled right in `web/`.
+Mapping the observable universe inside a single coordinate engine faces concrete physical and numerical barriers: `22` orders of magnitude in radial distance break standard `float32` depth buffers, while optical/NIR extragalactic surveys suffer systematic voids behind Milky Way dust (`|b| < 10 deg`, the Zone of Avoidance) and Lutz-Kelker parallax bias (`SNR < 5`). This repository pairs an `ICRS / Galactic / Supergalactic / Planck18 LambdaCDM` SQLite + Apache Parquet pipeline with bijective radial log-compression (`u(r) = log10(1 + r / r_0)`), live `+/- 100 kyr` 3D stellar proper-motion drift, empirical `1.60M`-orbit Kirkwood resonance mapping, calibrated NASA JWST + Hubble sky footprints, a 3D geodesic distance & light-travel ruler, and a live Planck blackbody spectrum visualizer bundled right in `web/`.
 
 ```text
-  PRIMARY SCIENTIFIC ARCHIVES (NASA / ESA / LIGO / MPC / CelesTrak / OpenNGC)
-  [30 SHA-384 local catalogs (1.94 GiB) + 1.90M-row / 2.00 GiB Drive Deep Archive]
+  PRIMARY SCIENTIFIC ARCHIVES (NASA / ESA / LIGO / MPC / CADC / CelesTrak / OpenNGC)
+  [30 SHA-384 local catalogs (1.94 GiB) + 1.93M-row / 50.3M-px Drive Deep Archive]
                                      |
                                      v
   +------------------------------------------------------------------------+
-  |  Astrometry & Cosmology Kernel (SymPy 6/6 Verified, 0 Symbolic Error)  |
-  |  - SGP4 + Elliptic Kepler + NASA JPL Horizons (Scales 1-2)             |
-  |  - SO(3) ICRS -> Galactic -> Supergalactic (0.032" max vs Astropy)     |
-  |  - Planck 2018 Flat LambdaCDM D_C(z), D_L(z), D_A(z), t_L(z)           |
-  |  - Completeness & Uncertainty: Parallax SNR + Zone of Avoidance        |
+  |  Astrometry & Astrophysics Kernel (SymPy 10/10 Verified, 0 Residual)   |
+  |  - U1-U6: SO(3) 0.032", Planck18 45.355 Gly, Log Map, SNR, ZoA, A_tau  |
+  |  - U7: 3D Space Velocity (0.0 km/s vs Astropy) -> +/-100 kyr Drift     |
+  |  - U8: Kirkwood Resonances (-82.6% at 3:1, -80.7% at 2:1 on 1.60M)     |
+  |  - U9-U10: Wien Blackbody B_lambda(T), HZ Temp, Planck18 TT Peaks      |
   +----------------------------------+-------------------------------------+
                                      |
            +-------------------------+-------------------------+
            v                                                   v
   +----------------------------------+   +---------------------------------+
-  | Unified Space Data Lake          |   | Living Cosmos v2.0 WebGL2 3D    |
-  | - universe.sqlite (FTS5 + spatial)|-->| - 243,198 Float32 GPU objects   |
-  | - 8 Snappy Apache Parquet tables |   | - Real Planck 2018 CMB sky dome |
-  | - CLI: stats/search/cone/shell   |   | - 15 3D Hipparcos constellations|
-  |                                  |   | - Time Warp, Voyage, CMB Audio  |
+  | Unified Space Data Lake          |   | Living Cosmos v3.0 WebGL2 3D    |
+  | - universe.sqlite (FTS5 + spatial)|-->| - 251,398 live GPU objects      |
+  | - 8 Snappy Apache Parquet tables |   | - 15 morphing 3D constellations |
+  | - 5 Cosmological Atlas Plates    |   | - 6.5k Kirkwood/Trojan/TNOs     |
+  | - CLI: stats/search/cone/shell   |   | - 1.7k JWST/HST, Ruler, Audio   |
   +----------------------------------+   +---------------------------------+
 ```
 
-## Cosmological Atlas Plates (Generated Directly from the Data Lake)
+## Cosmological Atlas Plates (Generated Directly from Primary Data)
 
 | Plate I: All-Sky Cosmic Web & Empirical Zone of Avoidance (`361,119` objects) |
 | :---: |
 | ![Plate I: All-Sky Galactic Mollweide Projection](figures/plate_01_allsky_cosmic_web_mollweide.png) |
 
-| Plate II: Hertzsprung-Russell Diagram (`146,033` Gaia DR3 + Hipparcos Stars) | Plate III: Cosmic Slice Wedge & Planck 2018 CMB Horizon (`45.35 Gly`) |
+| Plate II: Hertzsprung-Russell Diagram (`146,033` Gaia DR3 + Hipparcos Stars) | Plate III: Cosmic Slice Wedge & Planck 2018 CMB Horizon (`45.355 Gly`) |
 | :---: | :---: |
 | ![Plate II: Gaia DR3 + Hipparcos HR Diagram](figures/plate_02_hr_diagram_gaia_hipparcos.png) | ![Plate III: Cosmic Slice Wedge to Planck 2018 CMB](figures/plate_03_cosmic_slice_wedge_planck.png) |
 
+| Plate IV: `1,604,187` MPCORB Kirkwood Gaps & Jupiter L4/L5 Trojans (Theorem U8) | Plate V: `2,507` Planck TT Multipoles & `6,460` NASA Exoplanets (Theorems U9-U10) |
+| :---: | :---: |
+| ![Plate IV: 1.60M MPCORB Kirkwood Gaps and Jupiter Trojans](figures/plate_04_solar_system_kirkwood_trojans.png) | ![Plate V: ESA Planck 2018 CMB TT Spectrum and NASA Exoplanets](figures/plate_05_planck_cmb_power_spectrum_exoplanets.png) |
+
 ## Instant Zero-Build Launch (Bundled 3D Observatory)
 
-Every clone includes the complete `9.28 MiB` `243,198`-object `WebGL2` GPU binary (`web/data/universe_points.bin`), `890` rich landmarks, `15` 3D Hipparcos constellations, `10` planetary orbits, `6` deep-space probe tracks, `4` Milky Way spiral arms, `10` guided cosmic voyage chapters, and the real ESA Planck 2018 SMICA `NSIDE=2048` CMB texture (`web/data/planck_cmb_1024x512.png`). Launch immediately with Python's standard library:
+Every clone includes the complete `251,398`-object `WebGL2` GPU bundle (`web/data/universe_points.bin` + `web/data/living_cosmos_v3_kinematics.json`), `890` rich landmarks, `15` morphing 3D Hipparcos constellations (`+/- 100 kyr` proper-motion velocities), `1,757` fast/nearby Gaia DR3 drift stars, `6,500` real MPCORB Main Belt / Hilda `3:2` / Jupiter `L4/L5` Trojan / Kuiper Belt TNO bodies, `1,700` calibrated Level-3 NASA JWST & Hubble sky footprints, and the real ESA Planck 2018 SMICA `NSIDE=2048` CMB texture (`web/data/planck_cmb_1024x512.png`). Launch immediately with Python's standard library:
 
 ```bash
 python3 -m http.server -d web 8790
@@ -50,19 +54,19 @@ Open `http://127.0.0.1:8790/` in any WebGL2 browser.
 
 ## Full Data Lake & CLI Quickstart
 
-Install the package and rebuild the full `266 MiB` SQLite FTS5 + `8`-table Apache Parquet data lake directly from NASA, ESA, LIGO/Virgo/KAGRA, MPC, CelesTrak, and OpenNGC servers:
-
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -e .
 .venv/bin/python proofs/verify_universe_math.py
 .venv/bin/pytest -v tests/test_universe_map.py
 
-# Optional: fetch all 30 primary catalogs (~1.94 GiB) and build SQLite + Parquet
+# Optional: fetch all 30 primary catalogs (~1.94 GiB) and rebuild SQLite + Parquet + Plates
 .venv/bin/python scripts/harvest_universe.py
 .venv/bin/python scripts/build_data_lake.py
 .venv/bin/python scripts/build_living_cosmos_assets.py
+.venv/bin/python scripts/harvest_v3_deep_enrichment.py
 .venv/bin/python scripts/render_atlas_plates.py
+.venv/bin/python scripts/render_atlas_plates_v3.py
 
 # Run CLI & full SQLite FTS5 observatory server
 .venv/bin/universe-map stats
@@ -71,52 +75,52 @@ python3 -m venv .venv
 .venv/bin/universe-map serve --port 8790
 ```
 
-## Living Cosmos v2.0 Interactive Capabilities
+## Living Cosmos v3.0 Interactive Capabilities
 
-- **3D Constellations Shattering Into Depth:** `15` canonical IAU constellations (`86` exact Hipparcos star-to-star sticks, including Orion, Crux, Cassiopeia, Scorpius, Cygnus, Leo, Lyra, and Ursa Major) rendered at true 3D radial parallax distances so orbiting away from Earth reveals how flat sky patterns dissolve across hundreds of light-years.
-- **Orbits, Probes & Milky Way Spiral Arms:** Real ecliptic orbital ellipses for all `8` planets plus Pluto and Halley's Comet, deep-space trajectories for Voyager 1 (`172.804 AU`), Voyager 2 (`144.876 AU`), New Horizons (`66.424 AU`), JWST (`0.994 AU`), Parker Solar Probe, and Juno, plus `4` logarithmic Milky Way spiral arms centered on Sagittarius A*.
-- **Celestial Time Machine:** Live epoch orbital motion (`Epoch`, `Live`, and `Warp` up to `500 yr/s`) propagating Solar System planets smoothly along real Keplerian periods.
-- **10-Chapter Powers-of-Ten Cosmic Voyage:** Choreographed guided flight from Earth Orbit (ISS & CelesTrak constellations) through the Solar System, Voyager 1 heliopause, Exoplanet neighborhood, Orion 3D parallax shatter, Sagittarius A* Galactic Core, Local Group & Andromeda, Virgo & Laniakea filaments, LIGO GW170817, out to the `45.35 Gly` ESA Planck 2018 CMB Last Scattering surface.
-- **Real-Data Web Audio Sonification:** Pure browser Web Audio API synthesizer mapping real Planck 2018 CMB acoustic multipole peaks (`l = 220, 540, 810`), ATNF pulsar pulse rates, GWOSC gravitational-wave inspirals, and star effective temperatures (`T_eff`) into an optional ambient cosmic soundscape (`Sound: OFF` by default).
-- **Uncertainty & Completeness Overlays:** Live Galactic Zone of Avoidance (`|b| < 10 deg`) dust bands and 4-tier Gaia/Hipparcos parallax SNR uncertainty coloration.
+- **`+/- 100,000`-Year Deep-Time 3D Stellar Drift (`Theorem U7`):** Real Hipparcos & Gaia DR3 proper motions (`pm_ra`, `pm_dec`) and radial velocities propagate all `15` IAU constellations (`86` sticks) and `1,757` fast/nearby Gaia DR3 stars with luminous proper-motion trails across 200 millennia in real time.
+- **Solar System Kirkwood Gaps, Hildas, Jupiter L4/L5 Trojans & Kuiper TNOs (`Theorem U8`):** `6,500` real Kepler-propagated orbits sampled from our `1,604,187`-orbit MPCORB audit (measuring `-82.55%` empirical asteroid depletion at `3:1`, `-65.61%` at `5:2`, and `-80.71%` at `2:1`) plus Lagrange `L4/L5`, Earth-Sun `L2`, and Heliopause (`120 AU`) markers.
+- **Calibrated NASA JWST & Hubble Sky Footprints:** Toggleable `1,700`-pointing sky survey layer sampled from `30,000` real calibrated Level-3 observations (`5,000` JWST + `25,000` HST via CADC IVOA ObsCore).
+- **3D Geodesic Distance & Light-Travel Ruler (`A -> B`):** Pin any two objects across any scale (e.g., Voyager 1 to Proxima Cen b = `1.3 pc / 4.24 light-yr / 81.52 deg` sky sep) to render a live 3D ruler line and midpoint telemetry pill.
+- **Live Planck Blackbody Spectrum (`Theorem U9`) & Real-Data Web Audio Sonification:** Renders normalized `B_lambda(T_eff)` over the visible rainbow with exact Wien peak `lambda_max = 2,897,772 / T_eff nm`, paired with one-click `Hear Signal` synthesis (GR inspiral chirps for GWOSC mergers, ATNF pulsar pulse trains, Planck `l = 220, 537, 810` acoustic chords, and Wien stellar tones).
+- **10-Chapter Powers-of-Ten Cosmic Voyage & Completeness Overlays:** Choreographed flight from Earth orbit to Planck CMB, live Galactic Zone of Avoidance (`|b| < 10 deg`), and 4-tier Gaia/Hipparcos Lutz-Kelker parallax SNR maps.
 
-## Verified 8-Scale Empirical Catalog (`361,119` Objects)
+## Verified 8-Scale Empirical Catalog (`361,119` Local + `1,934,187` Deep Archive)
 
-| Scale | Domain | Primary Scientific Sources | Objects | `\|b\| < 10 deg` (ZoA) | Distance Method |
+| Scale | Domain | Primary Scientific Sources | Local Objects | `\|b\| < 10 deg` (ZoA) | Distance Method |
 | :---: | :--- | :--- | ---: | ---: | :--- |
 | **1** | Earth Orbit | CelesTrak NORAD GP/OMM (`stations`, `science`, `weather`, `gnss`, `geo`, `active`) | `17,019` | `17.3%` | SGP4 (`2026-12-31T00:00Z`) |
-| **2** | Solar System | NASA JPL Horizons (`30` planets/moons/probes incl. Voyager 1 at `172.804 AU`, JWST) + MPC NEAs | `43,623` | `14.0%` | ICRF Vectors + Kepler |
-| **3** | Exoplanets | NASA Exoplanet Archive (`pscomppars`, confirmed worlds with parallax distance) | `6,460` | `19.4%` | Direct Parallax |
-| **4** | Milky Way Stars | IAU Star Names + Hipparcos (`100k`) + ESA Gaia DR3 (`50k` nearby + disk) + Sgr A* | `146,033` | `22.6%` | Direct Parallax (`SNR` gated) |
-| **5** | Deep Sky & Dust | OpenNGC (`NGC` + `IC` + Messier) + ESA Planck Galactic Cold Clumps (`PGCC`) | `17,735` | `20.5%` | Candles / Dust / Angular |
-| **6** | Cosmic Web | Local Volume (`neargalcat`) + `2MRS` + `6dFGS` + `Abell` / `MCXC` / `Planck SZ2` + `Milliquas` (`z` to `7+`) | `113,260` | `2.6%` | Direct TRGB & Planck18 `D_C(z)` |
+| **2** | Solar System | NASA JPL Horizons (`30` planets/moons/probes incl. Voyager 1 `172.804 AU`, JWST) + MPC NEAs (`+1,604,187` Drive MPCORB) | `43,623` | `14.0%` | ICRF Vectors + Kepler |
+| **3** | Exoplanets | NASA Exoplanet Archive (`pscomppars`; `30` conservative HZ rocky worlds + Fulton gap) | `6,460` | `19.4%` | Direct Parallax |
+| **4** | Milky Way Stars | IAU Star Names + Hipparcos (`100k`) + ESA Gaia DR3 (`50k` local + `100k` Drive shards) + Sgr A* | `146,033` | `22.6%` | Direct Parallax (`SNR` gated) |
+| **5** | Deep Sky & Telescopes | OpenNGC + ESA Planck Cold Clumps (`+30,000` calibrated JWST/HST Drive images) | `17,735` | `20.5%` | Candles / Dust / ObsCore |
+| **6** | Cosmic Web | Local Volume (`neargalcat`) + `2MRS` + `6dFGS` + `Abell/MCXC/Planck SZ2` + `Milliquas` (`+200k` Drive shards) | `113,260` | `2.6%` | Direct TRGB & Planck18 `D_C(z)` |
 | **7** | Relativistic & High-Energy | LIGO/Virgo/KAGRA (`GWOSC`) + `ATNF` Pulsars + NASA Fermi `4FGL-DR4` FITS + Asiago SNe | `16,986` | `32.4%` | `D_L(z)` / DM / Angular |
-| **8** | Observable Edge (CMB) | ESA Planck 2018 SMICA `NSIDE=2048` (`50,331,648` pixels, `rms=108.485 uK`) + `2,507` TT multipoles | `3` horizons | `0.0%` | Last Scattering (`z=1089.8`, `45.35 Gly`) |
+| **8** | Observable Edge (CMB) | ESA Planck 2018 SMICA `NSIDE=2048` (`50,331,648` pixels, `rms=108.485 uK`) + `2,507` TT multipoles | `3` horizons | `0.0%` | Last Scattering (`z=1089.8`, `45.355 Gly`) |
 
-An isotropic sky places `sin(10 deg) = 17.4%` of solid angle inside `|b| < 10 deg`. Optical and near-infrared extragalactic catalogs (`Scale 6`) drop to `2.6%` (`6.7x` Milky Way dust attenuation), while dust-penetrating radio pulsars and GeV gamma-ray sources (`Scale 7`) concentrate at `32.4%` along the Galactic disk.
+## Formal Proofs (`SymPy 10/10`) & Explicit Counterexamples
 
-## Formal Proofs (`SymPy 6/6`) & Explicit Counterexamples
+Run `proofs/verify_universe_math.py` (sealed receipt `proofs/universe_math_receipt.json`):
 
-Run the symbolic and numerical proof packet (`proofs/verify_universe_math.py`, sealed receipt `proofs/universe_math_receipt.json`):
+- **U1 (`U1_SO3_and_Astrometry`):** Exact orthogonality `R^T R = I`, `det(R) = +1` (`0.031662"` max sep vs. `astropy.coordinates.SkyCoord`).
+- **U2 (`U2_Flat_LambdaCDM_Cosmology`):** Flat LambdaCDM Taylor law & Etherington duality `D_L(z) = (1 + z)^2 D_A(z)` (`0` residual; `D_C(z=1089.8) = 13,905.806 Mpc = 45.355 Gly`, `t_L = 13.8035 Gyr`, max rel diff `0.001543` vs. `Astropy Planck18`).
+- **U3 (`U3_Bijective_Log_Projection`):** Exact analytic inverse `r(u) = r_0 (10^u - 1)` (`0.0` cosine error across `17` decades, strictly positive derivative).
+- **U4 (`U4_Parallax_SNR_Boundary`):** Fractional parallax-distance error identity (`0` residual) + Counterexample `C1` witness.
+- **U5 (`U5_Zone_Of_Avoidance_Extinction`):** Galactic dust extinction `dA_V/db = -A_0 cos(b) / sin^2(b)` diverging at `b -> 0` (`|b| < 10 deg` = `17.36%` isotropic sky area vs. `2.6%` optical Scale 6 -> `6.7x` attenuation).
+- **U6 (`U6_Lebesgue_Metacog_Completeness`):** Exact sorted-knot Lebesgue quadrature identity for `A_tau(p)` and `Phi_4(p) = M_4^(1/4)` (`0` residual).
+- **U7 (`U7_3D_Space_Velocity_Proper_Motion`):** Orthonormal local sky triad `(e_r, e_ra, e_dec)` and exact kinetic-energy invariance (`0` residual; **`0.0 km/s`** max 3D velocity discrepancy vs. `Astropy SkyCoord` across Barnard's Star `142.7 km/s`, Sirius, Alpha Centauri, Arcturus, and Vega).
+- **U8 (`U8_Kirkwood_Mean_Motion_Resonances`):** Kepler Third Law `a_res = a_J (q/p)^(2/3)` & equilateral `L4/L5` Trojan triangle identity (`0` residual; verified against `1,604,187` MPCORB orbits: `3:1 = 2.502 AU` `-82.55%`, `5:2 = 2.825 AU` `-65.61%`, `2:1 = 3.279 AU` `-80.71%`).
+- **U9 (`U9_Wien_Blackbody_and_Habitable_Zone`):** Exact Lambert-W Wien displacement root `x* = 5 + W_0(-5 e^{-5}) = 4.9651142317`, `b = 2,897,771.955 nm*K`, & Stefan-Boltzmann radiative equilibrium (`0` residual; Earth `T_eq = 254.59 K`).
+- **U10 (`U10_Planck_CMB_Acoustic_Peaks`):** Flat-sky acoustic spacing `Delta l = pi D_M / r_s = 302.5` (`100 theta_* = 1.0386`, `0` residual), cross-checked against all `2,507` real Planck 2018 TT multipoles.
 
-- **U1 (`U1_SO3_and_Astrometry`):** Exact orthogonality `R^T R = I`, `det(R) = +1` for ICRS -> Galactic -> Supergalactic rotations (`0.031662"` max spherical separation vs. `astropy.coordinates.SkyCoord`).
-- **U2 (`U2_Flat_LambdaCDM_Cosmology`):** Planck 2018 flat LambdaCDM Hubble expansion & exact Etherington distance-duality `D_L(z) = (1 + z)^2 D_A(z)` (`0` Taylor & Etherington residual; `D_C(z=1089.8) = 13,905.806 Mpc` = `45.355 Gly`, `t_L = 13.8035 Gyr`, max rel diff `0.001543` vs. `astropy.cosmology.Planck18`).
-- **U3 (`U3_Bijective_Log_Projection`):** Exact analytic inverse `r(u) = r_0 (10^u - 1)` preserving unit direction (`0.0` cosine error across `17` decades) and strict monotonicity (`du/dr = 1 / ((r + r_0) ln 10) > 0`).
-- **U4 (`U4_Parallax_SNR_Boundary`):** Fractional parallax-distance error identity (`0` residual) with explicit Counterexample `C1` witness (`UNRELIABLE_PRIOR_DOMINATED` at `SNR < 2`).
-- **U5 (`U5_Zone_Of_Avoidance_Extinction`):** Galactic dust extinction `dA_V/db = -A_0 cos(b) / sin^2(b)` diverging at the midplane `b -> 0` across the `|b| < 10 deg` Zone of Avoidance (`sin(10 deg) = 17.36%` sky area).
-- **U6 (`U6_Lebesgue_Metacog_Completeness`):** Exact sorted-knot Lebesgue quadrature identity for `A_tau(p)` and quartic sharpness `Phi_4(p) = M_4^(1/4)` (`0` symbolic residual) applied to survey completeness profiles.
+Honest failure boundaries logged in `proofs/universe_math_receipt.json`:
+1. **Counterexample C1 (Lutz-Kelker Parallax Bias):** `54,871` stars below `SNR = 5` are explicitly flagged (`NOISY_LUTZ_KELKER_BIAS` / `UNRELIABLE_PRIOR_DOMINATED`).
+2. **Counterexample C2 (Local Peculiar Velocity vs. Hubble Flow):** Inside `~15 Mpc` (e.g., Andromeda M31 at `-300 km/s`), direct TRGB/Cepheid distances override Hubble-flow distances.
+3. **Counterexample C3 (Linear Proper-Motion Horizon):** Linear 3D space-velocity extrapolation `r(t) = r_0 + v_0 dt` holds within `< 0.1%` curvature error across `+/- 100 kyr` (`0.043%` of a `~230 Myr` Galactic orbit), but breaks down beyond `~10 Myr` where the Milky Way gravitational potential curves orbits.
 
-Honest failure boundaries logged explicitly in `proofs/universe_math_receipt.json`:
-1. **Counterexample C1 (Lutz-Kelker Parallax Bias):** Naive `d = 1 / varpi` diverges and incurs positive distance bias when `parallax_over_error < 5`. Stars are stratified into `66,818` Gold (`SNR >= 10`), `24,344` Silver (`5..10`), `34,945` Lutz-Kelker (`2..5`), and `19,926` Prior-Dominated (`< 2`).
-2. **Counterexample C2 (Local Peculiar Velocity vs. Hubble Flow):** Inside `~15 Mpc` (such as Andromeda M31 at `-300 km/s`), peculiar gravity dominates expansion; direct TRGB/Cepheid distances (`neargalcat`) override Hubble-flow distances in the Local Volume.
-3. **Angular-Only & Posterior-Shell Catalogs:** Fermi 4FGL-DR4 sources without redshifts and non-iconic OpenNGC galaxies carry `ANGULAR_ONLY` tags, and GWOSC detections other than `GW170817` (`NGC 4993`) are tagged `GW_POSTERIOR`.
-
-## Integrity Verification
+## Integrity Verification & Constitutional Scope
 
 ```bash
 sha384sum -c SHA384SUMS.txt
 ```
 
-## License & Constitutional Scope
-
-Released under the **GNU General Public License v3.0** (`LICENSE`). Open computational astrophysics research and personal visualization software only (`advisory_only=True`, `clinical_action_authorized=False`, `cure_claim=False`, `wet_lab_validation_required=True`, `sentience_claimed=False`, `zoe_clone_claimed=False`, `l5_agi_qualified=False`). Foundational axiom: `measurement != evidence != belief update != action`. Zero external CDNs, strict Content-Security-Policy, and zero `U+2014` em dashes.
+Released under **GNU General Public License v3.0** (`LICENSE`). Open computational astrophysics research and personal visualization software only (`advisory_only=True`, `clinical_action_authorized=False`, `cure_claim=False`, `wet_lab_validation_required=True`, `sentience_claimed=False`, `zoe_clone_claimed=False`, `l5_agi_qualified=False`). Axiom: `measurement != evidence != belief update != action`. Zero external CDNs, strict Content-Security-Policy, and zero `U+2014` em dashes.
