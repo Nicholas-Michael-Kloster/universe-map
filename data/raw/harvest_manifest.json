@@ -1,0 +1,188 @@
+{
+  "harvest_utc": "2026-12-31T00:00:00Z",
+  "scales": {
+    "scale_0_local": {
+      "file": "scale_0_local_space.json",
+      "count": 7
+    },
+    "scale_1_satellites": {
+      "stations": "scale_1_celestrak_stations.json",
+      "science": "scale_1_celestrak_science.json",
+      "weather": "scale_1_celestrak_weather.json",
+      "gnss": "scale_1_celestrak_gnss.json",
+      "geo": "scale_1_celestrak_geo.json",
+      "active": "scale_1_celestrak_active.json"
+    },
+    "scale_2_solar_system": {
+      "horizons": "scale_2_jpl_horizons.json",
+      "mpc_nea": "scale_2_mpc_nea_extended.json.gz"
+    },
+    "scale_3_exoplanets": {
+      "exoplanets": "scale_3_nasa_exoplanets.csv"
+    },
+    "scale_4_milky_way": {
+      "iau_names": "scale_4_iau_star_names.txt",
+      "hipparcos": "scale_4_hipparcos.vot",
+      "gaia_nearby": "scale_4_gaia_dr3_nearby.csv",
+      "gaia_disk": "scale_4_gaia_dr3_disk.csv"
+    },
+    "scale_5_deep_sky": {
+      "openngc": "scale_5_openngc.csv",
+      "openngc_addendum": "scale_5_openngc_addendum.csv",
+      "planck_gcc": "scale_5_planck_gcc.vot"
+    },
+    "scale_6_cosmic_web": {
+      "neargalcat": "scale_6_neargalcat.vot",
+      "2mrs": "scale_6_2mrs.vot",
+      "6dfgs": "scale_6_6dfgs.vot",
+      "abell": "scale_6_abellzcat.vot",
+      "mcxc": "scale_6_mcxc.vot",
+      "plancksz2": "scale_6_plancksz2.vot",
+      "milliquas": "scale_6_milliquas.vot"
+    },
+    "scale_7_relativistic": {
+      "gwosc": "scale_7_gwosc_allevents.json",
+      "pulsars": "scale_7_atnf_pulsars.vot",
+      "fermi_4fgl": "scale_7_fermi_4fgl_dr4.fit",
+      "supernovae": "scale_7_asiago_supernovae.vot"
+    },
+    "scale_8_planck_cmb": {
+      "tt_spectrum": "scale_8_planck_tt_spectrum.txt",
+      "cmb_png": "planck_cmb_1024x512.png",
+      "cmb_meta": "planck_cmb_meta.json"
+    }
+  },
+  "files": {
+    "scale_0_local_space.json": {
+      "size_bytes": 4230,
+      "sha384": "ccc24cf34e34902378936e468d1e7ca4a7a6370903b360b5e08a6b17a6e92715442c7f4a193ace1c727953551b5fbd01"
+    },
+    "scale_1_celestrak_active.json": {
+      "size_bytes": 7117852,
+      "sha384": "ac11b42f0276bc7d78cdea43f74c97f79d191725e6379e9785f584e2edb63710692d153c88b5b7d125bbc1d94dd297e3"
+    },
+    "scale_1_celestrak_geo.json": {
+      "size_bytes": 221017,
+      "sha384": "749f206266b21ef662f8c2ffb41b1fcebb918605e87b3175a7544f9e7952345d9cd8ba9964ac324edd250689e3af4bee"
+    },
+    "scale_1_celestrak_gnss.json": {
+      "size_bytes": 64339,
+      "sha384": "43014e8c8a36afd7ca1c90de200d81b2824df8b9721267462771b21c3552e252da1a16d2de9208aca909d32fa196e2af"
+    },
+    "scale_1_celestrak_science.json": {
+      "size_bytes": 18091,
+      "sha384": "6cea2515ddf896e3b291dd5c00f40174ecffa047d1b723d48e706b80402de0aa9f6167cdebbbfd458136d828b8870060"
+    },
+    "scale_1_celestrak_stations.json": {
+      "size_bytes": 7594,
+      "sha384": "57a6260f033ffd0f6cb48cbd454d0d9524a717702104266af4ea7426b6fe29b99951415fc8896bb1b1f6a4ac7ae40696"
+    },
+    "scale_1_celestrak_weather.json": {
+      "size_bytes": 30458,
+      "sha384": "6b78f1908b686964c640ae3e94d9c137724eb598453ff054beb0a5d9158c72b5e34e34f6548494203534ae38be08bd0e"
+    },
+    "scale_2_jpl_horizons.json": {
+      "size_bytes": 14619,
+      "sha384": "588118cae5a01283c78149eda27d7f5a47589429ad848fd0168d29f06b8fdd4e54f9f990557b5d0651616fc4c0025907"
+    },
+    "scale_2_mpc_nea_extended.json.gz": {
+      "size_bytes": 5074790,
+      "sha384": "c85a2b1753c80b0003017aa164a72ada94e40334b5bab417e5ccc33ae2ccedcfb5c8ab5008d50df5b67efcd5afa9f253"
+    },
+    "scale_3_nasa_exoplanets.csv": {
+      "size_bytes": 1374332,
+      "sha384": "962f747be058484d805a1f258ac9598a7c2b6753c2f1d2907df4cc3ce5c1b02d9fee1da92aa25d153d150221b7f54b9b"
+    },
+    "scale_4_gaia_dr3_disk.csv": {
+      "size_bytes": 5028445,
+      "sha384": "bb0ec721db0b78c1a1fccc118b04c050967b3034cb0d2e9f6a25add3fac4ccdaae49addb84b131a3b9b678d0dbfb4168"
+    },
+    "scale_4_gaia_dr3_nearby.csv": {
+      "size_bytes": 5013847,
+      "sha384": "0f81e42594b35e0b96a4269850c1d2819b99ee79ffd784fe8cd49161ec1dc9da95f8f19396f4824bcecbbe2c5b2853ae"
+    },
+    "scale_4_hipparcos.vot": {
+      "size_bytes": 14725568,
+      "sha384": "84b4546f9c690655f19f37bff65708ae4151a2256d7401218426b57079cadbf6d9d2f931312867feb2f0b2dab323573f"
+    },
+    "scale_4_iau_star_names.txt": {
+      "size_bytes": 71800,
+      "sha384": "49b2932cb826f3ac379ad0541875783acdb8a2e1a239c5ba6e6233353abaa00f057792e4f8d2552a30a86c6830bc8a7a"
+    },
+    "scale_5_openngc.csv": {
+      "size_bytes": 3943440,
+      "sha384": "2ed9dbfed14fc8a5d2e4d024e9e1fa84220b185b219473933fa6dba988c0dd4e829cdd6b45a071a61945a198fdd78bfb"
+    },
+    "scale_5_openngc_addendum.csv": {
+      "size_bytes": 17496,
+      "sha384": "a13b98dee286ef8a7ef1830b204d39b2e805524261e659ebbbb7dda4ce3b5833136a0b65512a24b160f2074ff106fbed"
+    },
+    "scale_5_planck_gcc.vot": {
+      "size_bytes": 629289,
+      "sha384": "5e32a15abdc3a33241a17b3fa003902307cb560ff4ce5c00b2ed7f52c157f8a610b6f977c0facaa94cd54e7575907358"
+    },
+    "scale_6_2mrs.vot": {
+      "size_bytes": 5734577,
+      "sha384": "a9b387f1277834d6f0a1c9d2e4790bc85620fe561f85ddcf356190cebc7d9db2011deaacde5901f04d83e2cd6a0df345"
+    },
+    "scale_6_6dfgs.vot": {
+      "size_bytes": 3560725,
+      "sha384": "8487625dff725f21d62d3a2622fb1785b050c9f7f6db721cce5a052ca36c6529ad28d4ea6e96daa8bd231e81b59085a3"
+    },
+    "scale_6_abellzcat.vot": {
+      "size_bytes": 94037,
+      "sha384": "d7a0583649c85bd4a70b6ca65c9fd59843e27d75eb483b9eca17bcdb0c987c7a9881976133af7f3384c9f2e8a673d858"
+    },
+    "scale_6_mcxc.vot": {
+      "size_bytes": 247110,
+      "sha384": "80bf7c6a15f36bac071355b81332f60c7a80bfffb5fdcfa5391b4bfbc3aeb5ffc139c53a42bb416ce7cb1e7ae4d40888"
+    },
+    "scale_6_milliquas.vot": {
+      "size_bytes": 4221934,
+      "sha384": "e9902abc64a14caf411dbcf68aef7c5e19cb37d99a64814c4c4c3265a64e46f0bec3611b1b23d741c436fbc4d07cd792"
+    },
+    "scale_6_neargalcat.vot": {
+      "size_bytes": 92545,
+      "sha384": "6394d317a9688fca87b9a9aa1cd97aa22d254b6a587c9b676cc9141c194bd99de240fab98ae159bbe15f6e42c062f7d8"
+    },
+    "scale_6_plancksz2.vot": {
+      "size_bytes": 136401,
+      "sha384": "d7c1431500ce6607ba5727e3f2e5f8ab4fed9f8bed0799c50913f99c4cbe64972c45c2c2112b3cff106f20612adc72d1"
+    },
+    "scale_7_asiago_supernovae.vot": {
+      "size_bytes": 463161,
+      "sha384": "271bf231268214aa89282bbb35ff7731f0e04ec746b980cc21d495ad436cccf639de6860f3b8ffde183be36b783660f6"
+    },
+    "scale_7_atnf_pulsars.vot": {
+      "size_bytes": 769087,
+      "sha384": "a8eea2939e7ef21f25deeb6615f3d849c0d688eaed7239d4179ef700f1febf8a2b8a0b906e0d29a91203f472651e6694"
+    },
+    "scale_7_fermi_4fgl_dr4.fit": {
+      "size_bytes": 7819200,
+      "sha384": "b7bcedce3c5d1a9b3a33fe2dccfbc05a4c3223004e47649cf252bcf97f9d0644440c12ba3b4f3f5b5981361d8c2a5ff4"
+    },
+    "scale_7_gwosc_allevents.json": {
+      "size_bytes": 1457949,
+      "sha384": "b47a24c0ae4a89fdad1758f4a31158c91b79cd6170d567ec63fb2e96148d6d714838f627923028706a88587f0094a6b2"
+    },
+    "scale_8_planck_smica_2048_R3.fits": {
+      "size_bytes": 2013312960,
+      "sha384": "738b157143bf43fda4ef26685008dbfe4e70bc5a93a0e028aabb0667b84102aaddfd39a20ed99034594000410a25ebe7"
+    },
+    "scale_8_planck_tt_spectrum.txt": {
+      "size_bytes": 170547,
+      "sha384": "adffbb6a17678c4bf0b53a78deb5e1525e3c33ecdcdbb15e2af2ec43c230c3b2b2aa788b7c106049f7763a3d3ddda892"
+    }
+  },
+  "constitutional": {
+    "advisory_only": true,
+    "clinical_action_authorized": false,
+    "cure_claim": false,
+    "wet_lab_validation_required": true,
+    "sentience_claimed": false,
+    "zoe_clone_claimed": false,
+    "l5_agi_qualified": false
+  },
+  "total_raw_bytes": 2081437440,
+  "elapsed_sec": 29.9
+}

@@ -1,0 +1,25 @@
+# Python & local environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Large regenerable binary data lake & raw scientific archives (>100 MB)
+# Regenerate via: python scripts/harvest_universe.py && python scripts/build_data_lake.py
+data/raw/*
+!data/raw/harvest_manifest.json
+data/processed/*.sqlite
+data/processed/*.sqlite-*
+data/processed/*.npy
+data/processed/*.png
+data/processed/parquet/
+*.fits
+*.fit
+*.vot
+*.parquet
+*.gz
+visual_audit/
+.DS_Store

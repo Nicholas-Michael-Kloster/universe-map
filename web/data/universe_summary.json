@@ -1,0 +1,1051 @@
+{
+  "title": "Nuclide Research ||| Multi-Scale Universe Map",
+  "epoch_utc": "2026-12-31T00:00:00Z",
+  "total_lake_objects": 361119,
+  "webgl_point_count": 243198,
+  "landmark_count": 890,
+  "log_r0_pc": 1e-11,
+  "scales": [
+    {
+      "scale_id": 1,
+      "scale_name": "Earth Orbit",
+      "total_objects": 17019,
+      "zoe_objects": 2945,
+      "zoe_fraction": 0.173,
+      "gold_or_exact": 17019,
+      "kloster_a_tau": 1.0,
+      "kloster_phi_4": 1.0
+    },
+    {
+      "scale_id": 2,
+      "scale_name": "Solar System",
+      "total_objects": 43623,
+      "zoe_objects": 6126,
+      "zoe_fraction": 0.1404,
+      "gold_or_exact": 43623,
+      "kloster_a_tau": 1.0,
+      "kloster_phi_4": 1.0
+    },
+    {
+      "scale_id": 3,
+      "scale_name": "Exoplanets",
+      "total_objects": 6460,
+      "zoe_objects": 1250,
+      "zoe_fraction": 0.1935,
+      "gold_or_exact": 6041,
+      "kloster_a_tau": 1.0,
+      "kloster_phi_4": 0.9351
+    },
+    {
+      "scale_id": 4,
+      "scale_name": "Milky Way Stars",
+      "total_objects": 146033,
+      "zoe_objects": 33013,
+      "zoe_fraction": 0.2261,
+      "gold_or_exact": 66818,
+      "kloster_a_tau": 4.0,
+      "kloster_phi_4": 0.4686
+    },
+    {
+      "scale_id": 5,
+      "scale_name": "Deep Sky & Dust",
+      "total_objects": 17735,
+      "zoe_objects": 3645,
+      "zoe_fraction": 0.2055,
+      "gold_or_exact": 18,
+      "kloster_a_tau": 2.0,
+      "kloster_phi_4": 0.726
+    },
+    {
+      "scale_id": 6,
+      "scale_name": "Cosmic Web",
+      "total_objects": 113260,
+      "zoe_objects": 3007,
+      "zoe_fraction": 0.0265,
+      "gold_or_exact": 875,
+      "kloster_a_tau": 1.0,
+      "kloster_phi_4": 0.9923
+    },
+    {
+      "scale_id": 7,
+      "scale_name": "Relativistic & High-Energy",
+      "total_objects": 16986,
+      "zoe_objects": 5505,
+      "zoe_fraction": 0.3241,
+      "gold_or_exact": 1,
+      "kloster_a_tau": 2.0,
+      "kloster_phi_4": 0.721
+    },
+    {
+      "scale_id": 8,
+      "scale_name": "Observable Edge (CMB)",
+      "total_objects": 3,
+      "zoe_objects": 0,
+      "zoe_fraction": 0.0,
+      "gold_or_exact": 3,
+      "kloster_a_tau": 1.0,
+      "kloster_phi_4": 1.0
+    }
+  ],
+  "zoe_2mrs_profile": [
+    {
+      "b_center_deg": -87.5,
+      "count_2mrs": 63
+    },
+    {
+      "b_center_deg": -82.5,
+      "count_2mrs": 218
+    },
+    {
+      "b_center_deg": -77.5,
+      "count_2mrs": 459
+    },
+    {
+      "b_center_deg": -72.5,
+      "count_2mrs": 545
+    },
+    {
+      "b_center_deg": -67.5,
+      "count_2mrs": 629
+    },
+    {
+      "b_center_deg": -62.5,
+      "count_2mrs": 909
+    },
+    {
+      "b_center_deg": -57.5,
+      "count_2mrs": 989
+    },
+    {
+      "b_center_deg": -52.5,
+      "count_2mrs": 1219
+    },
+    {
+      "b_center_deg": -47.5,
+      "count_2mrs": 1399
+    },
+    {
+      "b_center_deg": -42.5,
+      "count_2mrs": 1643
+    },
+    {
+      "b_center_deg": -37.5,
+      "count_2mrs": 1692
+    },
+    {
+      "b_center_deg": -32.5,
+      "count_2mrs": 2214
+    },
+    {
+      "b_center_deg": -27.5,
+      "count_2mrs": 1986
+    },
+    {
+      "b_center_deg": -22.5,
+      "count_2mrs": 1837
+    },
+    {
+      "b_center_deg": -17.5,
+      "count_2mrs": 1945
+    },
+    {
+      "b_center_deg": -12.5,
+      "count_2mrs": 2016
+    },
+    {
+      "b_center_deg": -7.5,
+      "count_2mrs": 1496
+    },
+    {
+      "b_center_deg": -2.5,
+      "count_2mrs": 0
+    },
+    {
+      "b_center_deg": 2.5,
+      "count_2mrs": 0
+    },
+    {
+      "b_center_deg": 7.5,
+      "count_2mrs": 1327
+    },
+    {
+      "b_center_deg": 12.5,
+      "count_2mrs": 1883
+    },
+    {
+      "b_center_deg": 17.5,
+      "count_2mrs": 1999
+    },
+    {
+      "b_center_deg": 22.5,
+      "count_2mrs": 1865
+    },
+    {
+      "b_center_deg": 27.5,
+      "count_2mrs": 1858
+    },
+    {
+      "b_center_deg": 32.5,
+      "count_2mrs": 1853
+    },
+    {
+      "b_center_deg": 37.5,
+      "count_2mrs": 1631
+    },
+    {
+      "b_center_deg": 42.5,
+      "count_2mrs": 1795
+    },
+    {
+      "b_center_deg": 47.5,
+      "count_2mrs": 1531
+    },
+    {
+      "b_center_deg": 52.5,
+      "count_2mrs": 1280
+    },
+    {
+      "b_center_deg": 57.5,
+      "count_2mrs": 1214
+    },
+    {
+      "b_center_deg": 62.5,
+      "count_2mrs": 991
+    },
+    {
+      "b_center_deg": 67.5,
+      "count_2mrs": 955
+    },
+    {
+      "b_center_deg": 72.5,
+      "count_2mrs": 918
+    },
+    {
+      "b_center_deg": 77.5,
+      "count_2mrs": 610
+    },
+    {
+      "b_center_deg": 82.5,
+      "count_2mrs": 288
+    },
+    {
+      "b_center_deg": 87.5,
+      "count_2mrs": 232
+    }
+  ],
+  "stellar_parallax_snr_tiers": {
+    "SILVER_GEOMETRIC": 24344,
+    "NOISY_LUTZ_KELKER_BIAS": 34945,
+    "GOLD_GEOMETRIC": 66818,
+    "UNRELIABLE_PRIOR_DOMINATED": 19926
+  },
+  "planck_cmb": {
+    "fits_file": "scale_8_planck_smica_2048_R3.fits",
+    "nside": 2048,
+    "npix": 50331648,
+    "ordering": "NESTED",
+    "column": "I_STOKES",
+    "rms_uk": 108.485,
+    "grid_width": 1024,
+    "grid_height": 512,
+    "p05_uk": -175.49,
+    "p95_uk": 178.49,
+    "out_png": "./data/processed/planck_cmb_1024x512.png",
+    "out_npy": "./data/processed/planck_cmb_1024x512.npy",
+    "fits_sha384": "738b157143bf43fda4ef26685008dbfe4e70bc5a93a0e028aabb0667b84102aaddfd39a20ed99034594000410a25ebe7",
+    "fits_size_bytes": 2013312960
+  },
+  "planck_tt_spectrum": [
+    {
+      "ell": 9.0,
+      "dl_uk2": 791.24
+    },
+    {
+      "ell": 24.0,
+      "dl_uk2": 851.09
+    },
+    {
+      "ell": 39.0,
+      "dl_uk2": 1258.9
+    },
+    {
+      "ell": 54.0,
+      "dl_uk2": 1499.6
+    },
+    {
+      "ell": 69.0,
+      "dl_uk2": 1864.01
+    },
+    {
+      "ell": 84.0,
+      "dl_uk2": 2152.91
+    },
+    {
+      "ell": 99.0,
+      "dl_uk2": 2619.35
+    },
+    {
+      "ell": 114.0,
+      "dl_uk2": 3315.79
+    },
+    {
+      "ell": 129.0,
+      "dl_uk2": 3608.45
+    },
+    {
+      "ell": 144.0,
+      "dl_uk2": 4168.46
+    },
+    {
+      "ell": 159.0,
+      "dl_uk2": 4756.06
+    },
+    {
+      "ell": 174.0,
+      "dl_uk2": 4965.42
+    },
+    {
+      "ell": 189.0,
+      "dl_uk2": 5545.13
+    },
+    {
+      "ell": 204.0,
+      "dl_uk2": 5441.28
+    },
+    {
+      "ell": 219.0,
+      "dl_uk2": 5851.78
+    },
+    {
+      "ell": 234.0,
+      "dl_uk2": 5748.12
+    },
+    {
+      "ell": 249.0,
+      "dl_uk2": 5396.82
+    },
+    {
+      "ell": 264.0,
+      "dl_uk2": 5172.93
+    },
+    {
+      "ell": 279.0,
+      "dl_uk2": 4843.56
+    },
+    {
+      "ell": 294.0,
+      "dl_uk2": 4292.35
+    },
+    {
+      "ell": 309.0,
+      "dl_uk2": 3725.4
+    },
+    {
+      "ell": 324.0,
+      "dl_uk2": 3314.15
+    },
+    {
+      "ell": 339.0,
+      "dl_uk2": 2750.2
+    },
+    {
+      "ell": 354.0,
+      "dl_uk2": 2412.35
+    },
+    {
+      "ell": 369.0,
+      "dl_uk2": 2108.92
+    },
+    {
+      "ell": 384.0,
+      "dl_uk2": 1874.43
+    },
+    {
+      "ell": 399.0,
+      "dl_uk2": 1765.97
+    },
+    {
+      "ell": 414.0,
+      "dl_uk2": 1726.29
+    },
+    {
+      "ell": 429.0,
+      "dl_uk2": 1760.38
+    },
+    {
+      "ell": 444.0,
+      "dl_uk2": 1835.2
+    },
+    {
+      "ell": 459.0,
+      "dl_uk2": 2136.3
+    },
+    {
+      "ell": 474.0,
+      "dl_uk2": 2243.75
+    },
+    {
+      "ell": 489.0,
+      "dl_uk2": 2357.2
+    },
+    {
+      "ell": 504.0,
+      "dl_uk2": 2511.83
+    },
+    {
+      "ell": 519.0,
+      "dl_uk2": 2584.72
+    },
+    {
+      "ell": 534.0,
+      "dl_uk2": 2545.73
+    },
+    {
+      "ell": 549.0,
+      "dl_uk2": 2545.5
+    },
+    {
+      "ell": 564.0,
+      "dl_uk2": 2515.72
+    },
+    {
+      "ell": 579.0,
+      "dl_uk2": 2414.53
+    },
+    {
+      "ell": 594.0,
+      "dl_uk2": 2308.67
+    },
+    {
+      "ell": 609.0,
+      "dl_uk2": 2143.74
+    },
+    {
+      "ell": 624.0,
+      "dl_uk2": 1999.96
+    },
+    {
+      "ell": 639.0,
+      "dl_uk2": 1896.88
+    },
+    {
+      "ell": 654.0,
+      "dl_uk2": 1839.68
+    },
+    {
+      "ell": 669.0,
+      "dl_uk2": 1834.09
+    },
+    {
+      "ell": 684.0,
+      "dl_uk2": 1795.62
+    },
+    {
+      "ell": 699.0,
+      "dl_uk2": 1876.7
+    },
+    {
+      "ell": 714.0,
+      "dl_uk2": 1897.98
+    },
+    {
+      "ell": 729.0,
+      "dl_uk2": 2028.58
+    },
+    {
+      "ell": 744.0,
+      "dl_uk2": 2214.94
+    },
+    {
+      "ell": 759.0,
+      "dl_uk2": 2294.48
+    },
+    {
+      "ell": 774.0,
+      "dl_uk2": 2351.67
+    },
+    {
+      "ell": 789.0,
+      "dl_uk2": 2462.33
+    },
+    {
+      "ell": 804.0,
+      "dl_uk2": 2490.43
+    },
+    {
+      "ell": 819.0,
+      "dl_uk2": 2528.93
+    },
+    {
+      "ell": 834.0,
+      "dl_uk2": 2507.29
+    },
+    {
+      "ell": 849.0,
+      "dl_uk2": 2446.07
+    },
+    {
+      "ell": 864.0,
+      "dl_uk2": 2300.35
+    },
+    {
+      "ell": 879.0,
+      "dl_uk2": 2148.66
+    },
+    {
+      "ell": 894.0,
+      "dl_uk2": 1984.68
+    },
+    {
+      "ell": 909.0,
+      "dl_uk2": 1800.08
+    },
+    {
+      "ell": 924.0,
+      "dl_uk2": 1640.53
+    },
+    {
+      "ell": 939.0,
+      "dl_uk2": 1459.05
+    },
+    {
+      "ell": 954.0,
+      "dl_uk2": 1329.64
+    },
+    {
+      "ell": 969.0,
+      "dl_uk2": 1198.45
+    },
+    {
+      "ell": 984.0,
+      "dl_uk2": 1112.75
+    },
+    {
+      "ell": 999.0,
+      "dl_uk2": 1061.13
+    },
+    {
+      "ell": 1014.0,
+      "dl_uk2": 1059.17
+    },
+    {
+      "ell": 1029.0,
+      "dl_uk2": 1037.78
+    },
+    {
+      "ell": 1044.0,
+      "dl_uk2": 1067.09
+    },
+    {
+      "ell": 1059.0,
+      "dl_uk2": 1120.18
+    },
+    {
+      "ell": 1074.0,
+      "dl_uk2": 1150.38
+    },
+    {
+      "ell": 1089.0,
+      "dl_uk2": 1221.23
+    },
+    {
+      "ell": 1104.0,
+      "dl_uk2": 1217.0
+    },
+    {
+      "ell": 1119.0,
+      "dl_uk2": 1236.05
+    },
+    {
+      "ell": 1134.0,
+      "dl_uk2": 1223.08
+    },
+    {
+      "ell": 1149.0,
+      "dl_uk2": 1225.53
+    },
+    {
+      "ell": 1164.0,
+      "dl_uk2": 1174.69
+    },
+    {
+      "ell": 1179.0,
+      "dl_uk2": 1140.09
+    },
+    {
+      "ell": 1194.0,
+      "dl_uk2": 1077.76
+    },
+    {
+      "ell": 1209.0,
+      "dl_uk2": 987.45
+    },
+    {
+      "ell": 1224.0,
+      "dl_uk2": 938.4
+    },
+    {
+      "ell": 1239.0,
+      "dl_uk2": 887.37
+    },
+    {
+      "ell": 1254.0,
+      "dl_uk2": 824.35
+    },
+    {
+      "ell": 1269.0,
+      "dl_uk2": 772.82
+    },
+    {
+      "ell": 1284.0,
+      "dl_uk2": 744.73
+    },
+    {
+      "ell": 1299.0,
+      "dl_uk2": 746.36
+    },
+    {
+      "ell": 1314.0,
+      "dl_uk2": 715.55
+    },
+    {
+      "ell": 1329.0,
+      "dl_uk2": 728.94
+    },
+    {
+      "ell": 1344.0,
+      "dl_uk2": 751.0
+    },
+    {
+      "ell": 1359.0,
+      "dl_uk2": 770.97
+    },
+    {
+      "ell": 1374.0,
+      "dl_uk2": 773.71
+    },
+    {
+      "ell": 1389.0,
+      "dl_uk2": 794.0
+    },
+    {
+      "ell": 1404.0,
+      "dl_uk2": 828.54
+    },
+    {
+      "ell": 1419.0,
+      "dl_uk2": 816.93
+    },
+    {
+      "ell": 1434.0,
+      "dl_uk2": 802.49
+    },
+    {
+      "ell": 1449.0,
+      "dl_uk2": 786.98
+    },
+    {
+      "ell": 1464.0,
+      "dl_uk2": 764.02
+    },
+    {
+      "ell": 1479.0,
+      "dl_uk2": 738.39
+    },
+    {
+      "ell": 1494.0,
+      "dl_uk2": 711.8
+    },
+    {
+      "ell": 1509.0,
+      "dl_uk2": 672.52
+    },
+    {
+      "ell": 1524.0,
+      "dl_uk2": 602.41
+    },
+    {
+      "ell": 1539.0,
+      "dl_uk2": 570.26
+    },
+    {
+      "ell": 1554.0,
+      "dl_uk2": 524.88
+    },
+    {
+      "ell": 1569.0,
+      "dl_uk2": 480.9
+    },
+    {
+      "ell": 1584.0,
+      "dl_uk2": 459.82
+    },
+    {
+      "ell": 1599.0,
+      "dl_uk2": 433.99
+    },
+    {
+      "ell": 1614.0,
+      "dl_uk2": 405.06
+    },
+    {
+      "ell": 1629.0,
+      "dl_uk2": 394.35
+    },
+    {
+      "ell": 1644.0,
+      "dl_uk2": 397.5
+    },
+    {
+      "ell": 1659.0,
+      "dl_uk2": 391.73
+    },
+    {
+      "ell": 1674.0,
+      "dl_uk2": 386.92
+    },
+    {
+      "ell": 1689.0,
+      "dl_uk2": 382.89
+    },
+    {
+      "ell": 1704.0,
+      "dl_uk2": 403.32
+    },
+    {
+      "ell": 1719.0,
+      "dl_uk2": 394.45
+    },
+    {
+      "ell": 1734.0,
+      "dl_uk2": 405.77
+    },
+    {
+      "ell": 1749.0,
+      "dl_uk2": 375.8
+    },
+    {
+      "ell": 1764.0,
+      "dl_uk2": 382.15
+    },
+    {
+      "ell": 1779.0,
+      "dl_uk2": 375.48
+    },
+    {
+      "ell": 1794.0,
+      "dl_uk2": 370.95
+    },
+    {
+      "ell": 1809.0,
+      "dl_uk2": 346.73
+    },
+    {
+      "ell": 1824.0,
+      "dl_uk2": 327.15
+    },
+    {
+      "ell": 1839.0,
+      "dl_uk2": 310.88
+    },
+    {
+      "ell": 1854.0,
+      "dl_uk2": 305.76
+    },
+    {
+      "ell": 1869.0,
+      "dl_uk2": 272.93
+    },
+    {
+      "ell": 1884.0,
+      "dl_uk2": 264.52
+    },
+    {
+      "ell": 1899.0,
+      "dl_uk2": 248.06
+    },
+    {
+      "ell": 1914.0,
+      "dl_uk2": 258.05
+    },
+    {
+      "ell": 1929.0,
+      "dl_uk2": 245.12
+    },
+    {
+      "ell": 1944.0,
+      "dl_uk2": 236.63
+    },
+    {
+      "ell": 1959.0,
+      "dl_uk2": 237.91
+    },
+    {
+      "ell": 1974.0,
+      "dl_uk2": 230.66
+    },
+    {
+      "ell": 1989.0,
+      "dl_uk2": 218.73
+    },
+    {
+      "ell": 2004.0,
+      "dl_uk2": 238.37
+    },
+    {
+      "ell": 2019.0,
+      "dl_uk2": 228.06
+    },
+    {
+      "ell": 2034.0,
+      "dl_uk2": 238.85
+    },
+    {
+      "ell": 2049.0,
+      "dl_uk2": 220.13
+    },
+    {
+      "ell": 2064.0,
+      "dl_uk2": 227.24
+    },
+    {
+      "ell": 2079.0,
+      "dl_uk2": 197.4
+    },
+    {
+      "ell": 2094.0,
+      "dl_uk2": 221.37
+    },
+    {
+      "ell": 2109.0,
+      "dl_uk2": 183.43
+    },
+    {
+      "ell": 2124.0,
+      "dl_uk2": 207.5
+    },
+    {
+      "ell": 2139.0,
+      "dl_uk2": 187.71
+    },
+    {
+      "ell": 2154.0,
+      "dl_uk2": 163.69
+    },
+    {
+      "ell": 2169.0,
+      "dl_uk2": 164.57
+    },
+    {
+      "ell": 2184.0,
+      "dl_uk2": 134.01
+    },
+    {
+      "ell": 2199.0,
+      "dl_uk2": 138.7
+    },
+    {
+      "ell": 2214.0,
+      "dl_uk2": 144.87
+    },
+    {
+      "ell": 2229.0,
+      "dl_uk2": 117.14
+    },
+    {
+      "ell": 2244.0,
+      "dl_uk2": 125.86
+    },
+    {
+      "ell": 2259.0,
+      "dl_uk2": 119.87
+    },
+    {
+      "ell": 2274.0,
+      "dl_uk2": 110.42
+    },
+    {
+      "ell": 2289.0,
+      "dl_uk2": 116.95
+    },
+    {
+      "ell": 2304.0,
+      "dl_uk2": 106.45
+    },
+    {
+      "ell": 2319.0,
+      "dl_uk2": 110.37
+    },
+    {
+      "ell": 2334.0,
+      "dl_uk2": 122.67
+    },
+    {
+      "ell": 2349.0,
+      "dl_uk2": 125.18
+    },
+    {
+      "ell": 2364.0,
+      "dl_uk2": 104.66
+    },
+    {
+      "ell": 2379.0,
+      "dl_uk2": 141.07
+    },
+    {
+      "ell": 2394.0,
+      "dl_uk2": 92.67
+    },
+    {
+      "ell": 2409.0,
+      "dl_uk2": 112.25
+    },
+    {
+      "ell": 2424.0,
+      "dl_uk2": 86.91
+    },
+    {
+      "ell": 2439.0,
+      "dl_uk2": 72.47
+    },
+    {
+      "ell": 2454.0,
+      "dl_uk2": 113.32
+    },
+    {
+      "ell": 2469.0,
+      "dl_uk2": 60.09
+    },
+    {
+      "ell": 2484.0,
+      "dl_uk2": 79.87
+    },
+    {
+      "ell": 2499.0,
+      "dl_uk2": 76.72
+    },
+    {
+      "ell": 2507.5,
+      "dl_uk2": -9.92
+    }
+  ],
+  "local_space_assets": [
+    {
+      "asset_id": "NUCLIDE-NASA-SMD-BENCH",
+      "title": "NASA Science Mission Directorate (Entry 026 Track 4A Benchmark)",
+      "location": "~/research/Operational-Metacognition-Research/benchmarks/entry026_nasa_audio_protein_380_v1.jsonl",
+      "storage_tier": "NVMe",
+      "category": "NASA Space Science",
+      "verified_present": true,
+      "size_bytes": 236807,
+      "notes": "100 real NASA SMD science masked sentences + 50 controls from nasa-impact/nasa-smd-qa-benchmark"
+    },
+    {
+      "asset_id": "NUCLIDE-NASA-SMD-REPORT",
+      "title": "Entry 026 Scientific & Gov Tomography Sealed Report (NASA + ESA)",
+      "location": "~/research/Operational-Metacognition-Research/evidence/entry026_scientific_tomography_report_v1.json",
+      "storage_tier": "NVMe",
+      "category": "NASA / ESA Tomography",
+      "verified_present": true,
+      "size_bytes": 8525,
+      "notes": "Sealed metrics for NASA SMD RoBERTa (AUROC 0.8096) and ESA Sentinel-2 EuroSAT (VPIN AUROC 0.9991)"
+    },
+    {
+      "asset_id": "NUCLIDE-NASA-SMD-HF",
+      "title": "Cached NASA SMD RoBERTa Foundation Models & QA Dataset",
+      "location": "~/.cache/huggingface/hub/models--nasa-impact--nasa-smd-ibm-v0.1",
+      "storage_tier": "NVMe",
+      "category": "NASA Foundation Model",
+      "verified_present": true,
+      "size_bytes": 2002243576,
+      "notes": "Local Hugging Face cache of nasa-impact/nasa-smd-ibm-v0.1 and distilled weights"
+    },
+    {
+      "asset_id": "NUCLIDE-ESA-EUROSAT-TILES",
+      "title": "ESA Sentinel-2 EuroSAT_RGB Satellite Tiles (Entry 026 Track 1)",
+      "location": "~/.cache/entry026_scientific_assets/eurosat",
+      "storage_tier": "NVMe",
+      "category": "ESA Satellite Imagery",
+      "verified_present": true,
+      "size_bytes": 2018238,
+      "notes": "200 real ESA Sentinel-2 satellite tiles + 100 cloud/sensor-fault control traps"
+    },
+    {
+      "asset_id": "NUCLIDE-LUNAR-BREATHER-DOCX",
+      "title": "Lunar Terminator Breather: Engineering Spec & Architecture",
+      "location": "gdrive:Lunar Terminator Breather: Engineering Spec & Architecture.docx",
+      "storage_tier": "30TB-GoogleDrive",
+      "category": "Lunar Surface Engineering",
+      "verified_present": false,
+      "size_bytes": 0,
+      "notes": "Passive bistable Invar-36/CuBe thermal-piezoelectric lunar terminator sensor node (~46 g, DeltaT ~ 280 K, ~18 mJ/diurnal cycle)"
+    },
+    {
+      "asset_id": "NUCLIDE-LUNAR-BREATHER-PORTAL",
+      "title": "Lunar Terminator Breather Google Sites Portal Bundle",
+      "location": "gdrive:03 - Google Sites & Web Portals/Google-Sites-Portals/lunar_terminator_breather_google_sites_bundle.zip",
+      "storage_tier": "30TB-GoogleDrive",
+      "category": "Lunar Engineering Portal",
+      "verified_present": true,
+      "size_bytes": 132229,
+      "notes": "Compiled Google Sites single-file portal archive for Lunar Terminator Breather"
+    },
+    {
+      "asset_id": "NUCLIDE-FOG-GYROSCOPE-DOCX",
+      "title": "Gyroscope Fabrication, FOG Telemetry & Simulation Prototype Blueprint",
+      "location": "gdrive:01 - NuClide Research & Papers/Gyroscope Fabrication, FOG Telemetry & Simulation Prototype Blueprint.docx",
+      "storage_tier": "30TB-GoogleDrive",
+      "category": "Inertial Navigation & Aerospace Telemetry",
+      "verified_present": true,
+      "size_bytes": 0,
+      "notes": "MEMS, Ring Laser Gyroscope (RLG), and Fiber-Optic Gyroscope (FOG) telemetry and Allan Variance (AVAR) blueprint"
+    }
+  ],
+  "sympy_proof_sha384": "f31138486cae2819aeb228ac925e4cde82af2ba6149745c0e2a7810c3607b565cc116b426cd4e70dc9ebf5dd5e9f4dee",
+  "sympy_all_verified": true,
+  "parquet_tables": {
+    "scale_1": {
+      "rows": 17019,
+      "bytes": 4091750
+    },
+    "scale_2": {
+      "rows": 43623,
+      "bytes": 10481175
+    },
+    "scale_3": {
+      "rows": 6460,
+      "bytes": 1550998
+    },
+    "scale_4": {
+      "rows": 146033,
+      "bytes": 37727316
+    },
+    "scale_5": {
+      "rows": 17735,
+      "bytes": 3710590
+    },
+    "scale_6": {
+      "rows": 113260,
+      "bytes": 26311777
+    },
+    "scale_7": {
+      "rows": 16986,
+      "bytes": 3926063
+    },
+    "scale_8": {
+      "rows": 3,
+      "bytes": 22851
+    }
+  },
+  "sqlite_bytes": 278851584,
+  "webgl_bin_bytes": 9727920,
+  "constitutional": {
+    "advisory_only": true,
+    "clinical_action_authorized": false,
+    "cure_claim": false,
+    "wet_lab_validation_required": true,
+    "sentience_claimed": false,
+    "zoe_clone_claimed": false,
+    "l5_agi_qualified": false
+  }
+}

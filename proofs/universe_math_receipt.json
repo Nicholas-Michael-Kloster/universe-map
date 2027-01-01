@@ -1,0 +1,74 @@
+{
+  "suite": "nuclide-universe-map-sympy-proofs-v1",
+  "sympy_version": "1.14.0",
+  "all_verified": true,
+  "theorems": {
+    "U1_SO3_and_Astrometry": {
+      "symbolic_norm_residual": "0",
+      "gal_orthogonality_err": 4.440892098500626e-16,
+      "gal_det": 1.0000000000000004,
+      "sgal_orthogonality_err": 2.220446049250313e-16,
+      "sgal_det": 1.0,
+      "astropy_max_separation_arcsec": 0.031662,
+      "verified": true
+    },
+    "U2_Flat_LambdaCDM_Cosmology": {
+      "taylor_residual": "0",
+      "etherington_residual": "0",
+      "q0_planck18": -0.535418,
+      "cmb_comoving_mpc": 13905.806,
+      "cmb_lookback_gyr": 13.8035,
+      "astropy_max_rel_diff": 0.001543,
+      "vector_quadrature_max_rel_err": 1.28e-06,
+      "verified": true
+    },
+    "U3_Bijective_Log_Projection": {
+      "du_dr": "1/((r + r_0)*log(10))",
+      "strictly_monotone_positive": true,
+      "exact_inverse_residual": "0",
+      "angular_cosine_error_across_17_decades": 0.0,
+      "verified": true
+    },
+    "U4_Parallax_SNR_Boundary": {
+      "fractional_error_identity_residual": "0",
+      "counterexample_C1_low_snr_tier": "UNRELIABLE_PRIOR_DOMINATED",
+      "counterexample_C1_naive_pc": 5000.0,
+      "counterexample_C1_rel_err": 0.75,
+      "verified": true
+    },
+    "U5_Zone_Of_Avoidance_Extinction": {
+      "dAv_db": "-A_0*cos(b)/sin(b)**2",
+      "midplane_limit_b_to_0": "oo",
+      "zoe_latitude_band_deg": 10.0,
+      "verified": true
+    },
+    "U6_Lebesgue_Metacog_Completeness": {
+      "quartic_quadrature_residual": "0",
+      "sample_a_tau": 2.0,
+      "sample_phi_4": 0.701236,
+      "verified": true
+    }
+  },
+  "honest_counterexamples": [
+    {
+      "id": "C1",
+      "domain": "Gaia DR3 Astrometry",
+      "statement": "Naive distance inversion d = 1/varpi diverges and incurs severe positive Lutz-Kelker bias whenever parallax_over_error < 5; all such stars are flagged NOISY_LUTZ_KELKER_BIAS or UNRELIABLE_PRIOR_DOMINATED in the data lake."
+    },
+    {
+      "id": "C2",
+      "domain": "Local Peculiar Velocity vs. Hubble Flow",
+      "statement": "Within ~15 Mpc (e.g., Andromeda M31 at v_rad = -300 km/s), peculiar velocities dominate cosmic expansion so Hubble-flow redshift distance fails; direct non-redshift TRGB/Cepheid distances from neargalcat are required for the Local Volume."
+    }
+  ],
+  "constitutional": {
+    "advisory_only": true,
+    "clinical_action_authorized": false,
+    "cure_claim": false,
+    "wet_lab_validation_required": true,
+    "sentience_claimed": false,
+    "zoe_clone_claimed": false,
+    "l5_agi_qualified": false
+  },
+  "packet_sha384": "f31138486cae2819aeb228ac925e4cde82af2ba6149745c0e2a7810c3607b565cc116b426cd4e70dc9ebf5dd5e9f4dee"
+}

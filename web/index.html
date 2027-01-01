@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nuclide Research ||| · Living Cosmos 3D Universe Observatory</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="universe-canvas" aria-label="Interactive 3D Multi-Scale Universe Map"></canvas>
+  <canvas id="overlay-canvas" aria-hidden="true"></canvas>
+
+  <div id="status-banner" class="status-banner">Loading 8-Scale Space Data Lake &amp; Living Cosmos WebGL2 Engine...</div>
+
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-mark">Nuclide Research <span class="tri-bar-b">|</span><span class="tri-bar-w">|</span><span class="tri-bar-p">|</span></div>
+      <div class="brand-sub">Living Cosmos v2.0 · 10^4 m to 45.35 Gly</div>
+    </div>
+
+    <div class="search-box">
+      <input id="search-input" class="search-input" type="search" placeholder="Search 361k+ cosmic objects: Sirius, M31, Voyager 1, ISS, Proxima, GW170817, Coma..." autocomplete="off">
+      <div id="search-results" class="search-results" role="listbox"></div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-voyage" class="hud-btn voyage-btn" type="button" title="Start choreographed 10-chapter Powers of Ten flythrough from Earth orbit to Planck CMB">Cosmic Voyage</button>
+      <button id="btn-audio" class="hud-btn" type="button" title="Toggle real-data Web Audio sonification (Planck CMB acoustic harmonics, pulsars, GW chirps)">Audio: Off</button>
+      <button id="btn-mode-proj" class="hud-btn active" type="button" title="Toggle between continuous logarithmic 8-scale continuum and true linear 3D geometry">Log Continuum</button>
+      <button id="btn-uncertainty" class="hud-btn" type="button" title="Color by astrometric and cosmological distance reliability (Lutz-Kelker SNR)">Uncertainty</button>
+      <button id="btn-zoe" class="hud-btn" type="button" title="Highlight the Milky Way Galactic dust plane Zone of Avoidance (|b| < 10 deg)">Zone of Avoidance</button>
+      <button id="btn-mobile-layers" class="hud-btn mobile-only" type="button">Scales</button>
+      <button id="btn-mobile-info" class="hud-btn mobile-only" type="button">Inspector</button>
+    </div>
+  </header>
+
+  <section id="voyage-card" class="voyage-card hidden" aria-live="polite">
+    <div class="voyage-head">
+      <span id="voyage-step" class="voyage-step">CHAPTER 1 / 10</span>
+      <div class="voyage-controls">
+        <button id="btn-voyage-prev" class="hud-btn mini-btn" type="button">Prev</button>
+        <button id="btn-voyage-play" class="hud-btn mini-btn active" type="button">Pause</button>
+        <button id="btn-voyage-next" class="hud-btn mini-btn" type="button">Next</button>
+        <button id="btn-voyage-exit" class="hud-btn mini-btn" type="button">Exit</button>
+      </div>
+    </div>
+    <div id="voyage-title" class="voyage-title">The Orbital Shell</div>
+    <div id="voyage-caption" class="voyage-caption"></div>
+  </section>
+
+  <aside id="left-rail" class="left-rail" aria-label="Cosmic Scales and Visual Overlays">
+    <div>
+      <div class="rail-section-title">8 Cosmic Scales (Jump / Toggle)</div>
+      <div id="scale-list" class="scale-list"></div>
+    </div>
+
+    <div>
+      <div class="rail-section-title">3D Architecture &amp; Overlays</div>
+      <div class="toggle-grid">
+        <button id="btn-constellations" class="hud-btn active" type="button" title="15 real 3D IAU constellations using exact Hipparcos distances">Constellations</button>
+        <button id="btn-orbits" class="hud-btn active" type="button" title="Solar System planetary orbits, Voyager tracks, and Milky Way spiral arms">Orbits &amp; Arms</button>
+        <button id="btn-grid" class="hud-btn active" type="button">Galactic Grid</button>
+        <button id="btn-labels" class="hud-btn active" type="button">Landmarks</button>
+        <button id="btn-cmb" class="hud-btn active" type="button">Planck CMB</button>
+        <button id="btn-warp" class="hud-btn" type="button" title="Live orbital and Galactic rotation time warp">Time: Live</button>
+      </div>
+    </div>
+
+    <div class="control-row">
+      <div class="control-label">
+        <span>CMB Opacity</span>
+        <span id="val-cmb-alpha" class="mono-val">36%</span>
+      </div>
+      <input id="slider-cmb-alpha" type="range" min="0" max="100" value="36">
+    </div>
+
+    <div class="control-row">
+      <div class="control-label">
+        <span>Starfield Gain</span>
+        <span id="val-pt-gain" class="mono-val">1.15x</span>
+      </div>
+      <input id="slider-pt-gain" type="range" min="40" max="220" value="115">
+    </div>
+
+    <div>
+      <div class="rail-section-title">Quick Landmarks</div>
+      <div id="quick-jumps" class="toggle-grid">
+        <button class="hud-btn quick-jump" data-query="ISS (ZARYA)" type="button">ISS Orbit</button>
+        <button class="hud-btn quick-jump" data-query="Voyager 1" type="button">Voyager 1</button>
+        <button class="hud-btn quick-jump" data-query="Proxima Cen b" type="button">Proxima b</button>
+        <button class="hud-btn quick-jump" data-query="Sagittarius A*" type="button">Sgr A* Core</button>
+        <button class="hud-btn quick-jump" data-query="M31" type="button">Andromeda</button>
+        <button class="hud-btn quick-jump" data-query="Great Attractor" type="button">Laniakea</button>
+        <button class="hud-btn quick-jump" data-query="GW170817" type="button">GW170817</button>
+        <button class="hud-btn quick-jump" data-query="Planck CMB Cold Spot" type="button">Planck CMB</button>
+      </div>
+    </div>
+  </aside>
+
+  <aside id="right-panel" class="right-panel" aria-label="Object Inspector and Survey Diagnostics">
+    <div class="panel-tabs">
+      <button class="panel-tab active" data-tab="inspector" type="button">Inspector</button>
+      <button class="panel-tab" data-tab="diagnostics" type="button">Completeness</button>
+      <button class="panel-tab" data-tab="archive" type="button">Nuclide Space</button>
+    </div>
+
+    <div class="panel-body">
+      <section id="pane-inspector" class="tab-pane active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Data Lake Objects</div>
+            <div id="kpi-total" class="kpi-value">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">WebGL2 GPU Points</div>
+            <div id="kpi-webgl" class="kpi-value">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">SymPy Proofs</div>
+            <div id="kpi-sympy" class="kpi-value">6/6 Verified</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active FPS</div>
+            <div id="kpi-fps" class="kpi-value">--</div>
+          </div>
+        </div>
+
+        <div id="inspector-card" class="inspector-card">
+          <div id="ins-name" class="inspector-title">Milky Way &amp; Observable Universe</div>
+          <div id="ins-sub" class="inspector-sub">Select a landmark, start Cosmic Voyage, or search any object</div>
+          <table class="kv-table" id="ins-table">
+            <tbody>
+              <tr><td>Cosmology</td><td>Planck 2018 LambdaCDM</td></tr>
+              <tr><td>H0 / Omega_m</td><td>67.66 km/s/Mpc / 0.3097</td></tr>
+              <tr><td>CMB Horizon</td><td>13,905.8 Mpc (45.35 Gly)</td></tr>
+              <tr><td>3D Constellations</td><td>15 IAU / 86 Hipparcos Lines</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-chip chip-blue">Gold Geometric / Ephemeris</span>
+          <span class="legend-chip chip-white">Spectroscopic Redshift</span>
+          <span class="legend-chip chip-pink">Zone of Avoidance / Lutz-Kelker</span>
+        </div>
+      </section>
+
+      <section id="pane-diagnostics" class="tab-pane">
+        <div class="chart-card">
+          <div class="chart-title">ESA Planck 2018 CMB TT Acoustic Spectrum (l = 2..2500)</div>
+          <canvas id="chart-planck-tt" class="mini-chart" width="276" height="116"></canvas>
+          <div class="chart-caption">First acoustic peak near l ~ 220 verifies flat spatial curvature (Omega_k ~ 0).</div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">Empirical Zone of Avoidance: 2MRS Galaxies vs. Galactic Latitude b</div>
+          <canvas id="chart-zoe" class="mini-chart" width="276" height="116"></canvas>
+          <div class="chart-caption">Real Milky Way dust suppresses 2MRS extragalactic counts by 6.7x inside |b| &lt; 10 deg.</div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">Stellar Parallax Reliability Tiers (Hipparcos + Gaia DR3)</div>
+          <canvas id="chart-snr" class="mini-chart" width="276" height="116"></canvas>
+          <div class="chart-caption">54,871 stars below SNR 5 are flagged for Lutz-Kelker bias rather than masked.</div>
+        </div>
+      </section>
+
+      <section id="pane-archive" class="tab-pane">
+        <div class="rail-section-title">Scale 0: Existing Local &amp; Drive Space Assets</div>
+        <div id="local-assets-list"></div>
+        <div class="const-footer">
+          Open computational astrophysics and personal workflow tooling only (`advisory_only=True`, `clinical_action_authorized=False`, `cure_claim=False`, `wet_lab_validation_required=True`, `sentience_claimed=False`, `zoe_clone_claimed=False`, `l5_agi_qualified=False`). Axiom: measurement != evidence != belief update != action.
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <footer class="bottom-dock">
+    <div class="scale-readout">
+      <div id="dock-scale-name" class="scale-readout-name">Scale 6: Cosmic Web</div>
+      <div id="dock-scale-dist" class="scale-readout-dist">Radius ~ 100 Mpc (326 Mly)</div>
+    </div>
+
+    <div class="slider-wrap">
+      <input id="slider-cosmic-zoom" type="range" min="1.2" max="21.4" step="0.02" value="19.3" aria-label="Continuous Logarithmic Cosmic Scale Slider">
+      <div class="slider-ticks">
+        <span>LEO (400 km)</span>
+        <span>Solar Sys (10 AU)</span>
+        <span>Exoplanets (50 pc)</span>
+        <span>Milky Way (8 kpc)</span>
+        <span>Cosmic Web (100 Mpc)</span>
+        <span>Planck CMB (45.3 Gly)</span>
+      </div>
+    </div>
+
+    <div class="dock-telemetry">
+      <div>Frame: <strong id="dock-frame">Galactic (l, b)</strong></div>
+      <div>Log r: <strong id="dock-logr">19.30</strong> · <span id="dock-visible-pts">--</span> pts</div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

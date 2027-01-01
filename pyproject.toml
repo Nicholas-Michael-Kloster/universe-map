@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nuclide-universe-map"
+version = "2.0.0"
+description = "Multi-scale 3D Universe Map: 361,119 real NASA/ESA/LIGO/MPC cosmic objects across 8 scales (Earth orbit to Planck 2018 CMB), 6 SymPy proofs, SQLite/Parquet data lake, and zero-CDN WebGL2 Living Cosmos Observatory."
+readme = "README.md"
+license = {text = "GPL-3.0-or-later"}
+requires-python = ">=3.10"
+authors = [{name = "Nicholas Michael Kloster", email = "ablation@nuclide-research.com"}]
+dependencies = [
+    "astropy>=6.0",
+    "astropy-healpix>=1.0",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "sympy>=1.12",
+    "sgp4>=2.22",
+    "pandas>=2.1",
+    "pyarrow>=15.0",
+    "matplotlib>=3.8",
+    "pillow>=10.0",
+]
+
+[project.scripts]
+universe-map = "universe_map.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,16 @@
+{
+  "fits_file": "scale_8_planck_smica_2048_R3.fits",
+  "nside": 2048,
+  "npix": 50331648,
+  "ordering": "NESTED",
+  "column": "I_STOKES",
+  "rms_uk": 108.485,
+  "grid_width": 1024,
+  "grid_height": 512,
+  "p05_uk": -175.49,
+  "p95_uk": 178.49,
+  "out_png": "./data/processed/planck_cmb_1024x512.png",
+  "out_npy": "./data/processed/planck_cmb_1024x512.npy",
+  "fits_sha384": "738b157143bf43fda4ef26685008dbfe4e70bc5a93a0e028aabb0667b84102aaddfd39a20ed99034594000410a25ebe7",
+  "fits_size_bytes": 2013312960
+}
