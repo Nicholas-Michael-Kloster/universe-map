@@ -1,0 +1,65 @@
+{
+  "archive_utc": "2026-12-31T00:00:00Z",
+  "remote_base": "gdrive:Universe-Map-Archive/deep-archive",
+  "pillars": {
+    "mpcorb": {
+      "file": "mpcorb/mpcorb_full_solar_system.parquet",
+      "size_bytes": 109544766,
+      "sha384": "ad5bdf46a55d6aa7ad773174e659540071360f57f52adf36c13d9c2c8177377f358ef6ba8bf93da02dabf2b41262f3c0",
+      "uploaded": true,
+      "rows": 1604187
+    },
+    "gaia_dr3": [
+      {
+        "file": "gaia_dr3/gaia_dr3_shard1_bright.parquet",
+        "size_bytes": 6424636,
+        "sha384": "10c15b7138aac0026f2db7e088490bfb6aa4f0505247434348c53165529a95566303439e56a30f185dc7646ae8029292",
+        "uploaded": true,
+        "rows": 50000
+      },
+      {
+        "file": "gaia_dr3/gaia_dr3_shard4_disk_south.parquet",
+        "size_bytes": 6444245,
+        "sha384": "d42a3f87c5b8b0b3b993f9e2ea63e8a448fe6f6e8c75ca2aa60473fdb5f525c0ef1a0aa1377ae2ace6cf5abc59a3d380",
+        "uploaded": true,
+        "rows": 50000
+      }
+    ],
+    "cosmic_web": [
+      {
+        "file": "cosmic_web/sixdfgs_100k_galaxies.parquet",
+        "size_bytes": 5606492,
+        "sha384": "71b23ac18327830808dc87a1973ae3205015633331d1dc03e7614d6b681ee5611f29a6024b6615d23b6bbc8c1b6b863d",
+        "uploaded": true,
+        "rows": 100000
+      },
+      {
+        "file": "cosmic_web/milliquas_200k_agn.parquet",
+        "size_bytes": 6538091,
+        "sha384": "779885119f25fbf3d959d137ef272e8de31e7d1987ff4fa5c76d353c72bb3fe6a8368fad4d0e845f7990c1172076b0b0",
+        "uploaded": true,
+        "rows": 100000
+      }
+    ],
+    "jwst_hubble": [],
+    "planck_cmb": {
+      "file": "planck_cmb/scale_8_planck_smica_2048_R3.fits",
+      "size_bytes": 2013312960,
+      "sha384": "738b157143bf43fda4ef26685008dbfe4e70bc5a93a0e028aabb0667b84102aaddfd39a20ed99034594000410a25ebe7",
+      "uploaded": true,
+      "pixels": 50331648
+    }
+  },
+  "total_deep_rows": 1904187,
+  "total_uploaded_bytes": 2147871190,
+  "constitutional": {
+    "advisory_only": true,
+    "clinical_action_authorized": false,
+    "cure_claim": false,
+    "wet_lab_validation_required": true,
+    "sentience_claimed": false,
+    "zoe_clone_claimed": false,
+    "l5_agi_qualified": false
+  },
+  "elapsed_sec": 1335.0
+}

@@ -6,7 +6,7 @@ Mapping the observable universe inside a single coordinate engine encounters two
 
 ```text
   PRIMARY SCIENTIFIC ARCHIVES (NASA / ESA / LIGO / MPC / CelesTrak / OpenNGC)
-  [30 SHA-384 sealed local catalogs (1.94 GiB) + 2.5M+ Deep Archive Parquet tier]
+  [30 SHA-384 local catalogs (1.94 GiB) + 1.90M-row / 2.00 GiB Drive Deep Archive]
                                      |
                                      v
   +------------------------------------------------------------------------+
