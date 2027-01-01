@@ -1,14 +1,26 @@
-/* Nuclide Research ||| Living Cosmos v5.0 - 6-DOF Inertial Flight & Discovery Engine
+/* Nuclide Research ||| Living Cosmos v6.0 - 6-DOF Inertial Flight, Cockpit HUD & Career Engine
  * Zero external CDNs. Strict CSP compliant.
  *
  * Provides:
- *   - True 6-DOF spring-damped inertial WASD / QE / Space-C / Shift-Hyperdrive flight
+ *   - True 6-DOF spring-damped inertial WASD / QE / Space-C / Shift-Hyperdrive flight + Boost Capacitor
  *   - Angular-momentum mouse orbit coasting + dynamic Hyperdrive FOV kick
+ *   - Translucent Obsidian Canopy Struts, 3D Prograde Velocity Pip, Off-Screen Beacon Waypoint Chevron
  *   - Relativistic warp speed-lines, Galactic heading compass tape (l, b), center reticle
- *   - Cursor 3D hover target-lock bracket + 12-Beacon Cosmic Discovery Scanner & Mission loop
+ *   - Cursor 3D hover target-lock bracket + 12-Beacon Cosmic Discovery Codex & persistent Pilot Rank tracker
  */
 (function () {
   "use strict";
+
+  const STORAGE_KEY_CAREER = "nuclide_living_cosmos_career_v6";
+
+  const PILOT_RANKS = [
+    { min: 0,  title: "Orbital Cadet" },
+    { min: 2,  title: "Heliosphere Explorer" },
+    { min: 4,  title: "Interstellar Navigator" },
+    { min: 7,  title: "Galactic Pathfinder" },
+    { min: 10, title: "Deep-Sky Astrophysicist" },
+    { min: 12, title: "Cosmic Admiral" },
+  ];
 
   const COSMIC_BEACONS = [
     { id: "iss",      query: "ISS (ZARYA)",          label: "ISS (ZARYA)",         scale: 1, tag: "Low Earth Orbit · 420 km" },
@@ -41,7 +53,8 @@
     constructor() {
       this.keys = new Set();
       this.freeFlight = false;
-      this.offset = [0, 0, 0];      // Ship 3D translation offset in scene space
+      this.offset = [0, 0, 0];      // Ship 3D focal position in scene space
+      this.orbitAnchor = [0, 0, 0]; // Active locked-object 3D orbit anchor
       this.vel = [0, 0, 0];         // Inertial velocity vector
       this.yawVel = 0.0;            // Angular momentum coasting (yaw)
       this.pitchVel = 0.0;          // Angular momentum coasting (pitch)
@@ -57,6 +70,55 @@
       this.scanTarget = null;       // Object currently pulsing
       this.toastText = "";
       this.toastTimer = 0.0;
+      this.boostCap = 1.0;          // 0..1 Hyperdrive capacitor visual gauge
+      this.totalDistPc = 0.0;       // Cumulative astrophysical distance flown (pc)
+      this._careerSaveTick = 0.0;
+      this._loadCareer();
+    }
+
+    _loadCareer() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY_CAREER);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (Array.isArray(d.discovered)) {
+          for (const id of d.discovered) this.discovered.add(id);
+        }
+        if (Number.isFinite(d.totalDistPc) && d.totalDistPc >= 0) {
+          this.totalDistPc = d.totalDistPc;
+        }
+      } catch (_e) {}
+    }
+
+    _saveCareer() {
+      try {
+        window.localStorage.setItem(
+          STORAGE_KEY_CAREER,
+          JSON.stringify({
+            discovered: Array.from(this.discovered),
+            totalDistPc: this.totalDistPc,
+          })
+        );
+      } catch (_e) {}
+    }
+
+    getPilotRank() {
+      const n = this.discovered.size;
+      let rank = PILOT_RANKS[0].title;
+      for (const r of PILOT_RANKS) {
+        if (n >= r.min) rank = r.title;
+      }
+      return rank;
+    }
+
+    formatTotalDistance() {
+      const pc = this.totalDistPc;
+      if (pc < 1e-6) return `${(pc * 206264.8).toFixed(2)} AU`;
+      if (pc < 0.1) return `${(pc * 206264.8).toLocaleString(undefined, { maximumFractionDigits: 1 })} AU`;
+      const ly = pc * 3.26156;
+      if (ly < 1000) return `${ly.toFixed(1)} ly`;
+      if (ly < 1e6) return `${(ly / 1e3).toFixed(1)} kly`;
+      return `${(pc / 1e6).toFixed(2)} Mpc`;
     }
 
     onKeyDown(code) { this.keys.add(code); }
@@ -68,10 +130,15 @@
 
     resetOrigin() {
       this.offset = [0, 0, 0];
+      this.orbitAnchor = [0, 0, 0];
       this.vel = [0, 0, 0];
       this.yawVel = 0;
       this.pitchVel = 0;
       this.warpFactor = 0;
+    }
+
+    setOrbitAnchor(pos) {
+      this.orbitAnchor = [pos[0] || 0, pos[1] || 0, pos[2] || 0];
     }
 
     brake() {
@@ -94,8 +161,9 @@
           const isNew = !this.discovered.has(b.id);
           this.discovered.add(b.id);
           if (isNew) {
-            this.toastText = `BEACON LOCKED · ${b.label.toUpperCase()} (${this.discovered.size}/${COSMIC_BEACONS.length})`;
-            this.toastTimer = 3.8;
+            this._saveCareer();
+            this.toastText = `BEACON LOCKED · ${b.label.toUpperCase()} (${this.discovered.size}/${COSMIC_BEACONS.length}) · ${this.getPilotRank().toUpperCase()}`;
+            this.toastTimer = 4.2;
           }
           return { beacon: b, isNew };
         }
@@ -154,10 +222,12 @@
         this.offset[0] *= s; this.offset[1] *= s; this.offset[2] *= s;
       }
 
-      // Gently pull offset back toward 0 when user is in Orbit mode and not thrusting
-      if (!this.freeFlight && offR > 0.001) {
-        const back = Math.exp(-4.5 * dt);
-        this.offset[0] *= back; this.offset[1] *= back; this.offset[2] *= back;
+      // Gently ease offset toward active orbitAnchor (origin or locked target!) when in Orbit Pilot mode
+      if (!this.freeFlight) {
+        const back = 1.0 - Math.exp(-7.5 * dt);
+        this.offset[0] += (this.orbitAnchor[0] - this.offset[0]) * back;
+        this.offset[1] += (this.orbitAnchor[1] - this.offset[1]) * back;
+        this.offset[2] += (this.orbitAnchor[2] - this.offset[2]) * back;
       }
 
       // Angular-momentum coasting after mouse flick
@@ -169,9 +239,23 @@
         this.pitchVel *= aDamp;
       }
 
-      // Dynamic speed & Hyperdrive warp envelope
+      // Dynamic speed, Hyperdrive Boost Capacitor & relativistic warp envelope
       const spd = Math.hypot(this.vel[0], this.vel[1], this.vel[2]);
       this.speedNorm = Math.min(1.0, spd / 5.5);
+      if (shift && thrusting) {
+        this.boostCap = Math.max(0.18, this.boostCap - dt * 0.24);
+      } else {
+        this.boostCap = Math.min(1.0, this.boostCap + dt * 0.34);
+      }
+      if (this.speedNorm > 0.015) {
+        const rPc = 1e-11 * (Math.pow(10, state.uFocus) - 1);
+        this.totalDistPc += rPc * this.speedNorm * 0.42 * dt;
+        this._careerSaveTick += dt;
+        if (this._careerSaveTick > 4.0) {
+          this._careerSaveTick = 0.0;
+          this._saveCareer();
+        }
+      }
       this.scaleJumpImpulse = Math.max(0.0, this.scaleJumpImpulse - dt * 1.65);
       const targetWarp = Math.min(1.0, (shift && thrusting ? 0.78 : this.speedNorm * 0.42) + this.scaleJumpImpulse);
       this.warpFactor += (targetWarp - this.warpFactor) * Math.min(1.0, dt * 8.0);
@@ -200,6 +284,21 @@
 
     drawFlightHUD(octx, w, h, state, mvp, mapWorldPosFn, projectFn, nowSec) {
       const cx = w * 0.5, cy = h * 0.5;
+
+      // 0. Subtle Translucent Obsidian Starship Canopy Framing (vanishes in Cinema Mode)
+      if (!state.cinemaMode && w >= 960) {
+        octx.save();
+        octx.strokeStyle = "rgba(148, 163, 184, 0.11)";
+        octx.lineWidth = 1.25;
+        // Upper-left & upper-right obsidian windshield strut curves
+        octx.beginPath();
+        octx.moveTo(268, 68); octx.lineTo(318, 92); octx.lineTo(318, 108);
+        octx.moveTo(w - 316, 68); octx.lineTo(w - 366, 92); octx.lineTo(w - 366, 108);
+        octx.moveTo(268, h - 78); octx.lineTo(318, h - 102);
+        octx.moveTo(w - 316, h - 78); octx.lineTo(w - 366, h - 102);
+        octx.stroke();
+        octx.restore();
+      }
 
       // 1. Relativistic Warp Speed-Lines (radiate softly during Shift Hyperdrive or Scale Jump)
       if (this.warpFactor > 0.06) {
@@ -294,13 +393,78 @@
         octx.moveTo(cx, cy - spread - 5); octx.lineTo(cx, cy - spread);
         octx.moveTo(cx, cy + spread);     octx.lineTo(cx, cy + spread + 5);
         octx.stroke();
-        // Throttle arc on left/right of reticle when moving
+        // Throttle arc on left/right of reticle when moving + Boost Capacitor micro-arc beneath reticle
         if (this.speedNorm > 0.02) {
           const arcSpan = Math.min(0.9, this.speedNorm * 0.9);
           octx.strokeStyle = this.warpFactor > 0.35 ? "rgba(236, 72, 153, 0.78)" : "rgba(96, 165, 250, 0.78)";
           octx.lineWidth = 1.8;
           octx.beginPath(); octx.arc(cx, cy, spread + 10, -arcSpan, arcSpan); octx.stroke();
           octx.beginPath(); octx.arc(cx, cy, spread + 10, Math.PI - arcSpan, Math.PI + arcSpan); octx.stroke();
+        }
+        if (this.boostCap < 0.99 || this.speedNorm > 0.02) {
+          const halfArc = 0.52 * this.boostCap;
+          octx.strokeStyle = this.boostCap < 0.35 ? "rgba(236, 72, 153, 0.85)" : "rgba(96, 165, 250, 0.58)";
+          octx.lineWidth = 1.5;
+          octx.beginPath();
+          octx.arc(cx, cy, spread + 17, Math.PI * 0.5 - halfArc, Math.PI * 0.5 + halfArc);
+          octx.stroke();
+        }
+
+        // 3b. 3D Prograde Velocity Vector Pip (-o-) during 6-DOF flight
+        const spd3 = Math.hypot(this.vel[0], this.vel[1], this.vel[2]);
+        if (spd3 > 0.18) {
+          const vx = this.offset[0] + (this.vel[0] / spd3) * 3.5;
+          const vy = this.offset[1] + (this.vel[1] / spd3) * 3.5;
+          const vz = this.offset[2] + (this.vel[2] / spd3) * 3.5;
+          const pv = projectFn(mvp, vx, vy, vz, w, h);
+          if (pv && pv.sx > 270 && pv.sx < w - 320 && pv.sy > 84 && pv.sy < h - 84) {
+            octx.strokeStyle = "rgba(96, 165, 250, 0.82)";
+            octx.lineWidth = 1.3;
+            octx.beginPath(); octx.arc(pv.sx, pv.sy, 5.5, 0, Math.PI * 2); octx.stroke();
+            octx.beginPath();
+            octx.moveTo(pv.sx - 11, pv.sy); octx.lineTo(pv.sx - 5.5, pv.sy);
+            octx.moveTo(pv.sx + 5.5, pv.sy); octx.lineTo(pv.sx + 11, pv.sy);
+            octx.moveTo(pv.sx, pv.sy - 10); octx.lineTo(pv.sx, pv.sy - 5.5);
+            octx.stroke();
+          }
+        }
+      }
+
+      // 3c. Off-Screen Target Waypoint Chevron (guides manual 6-DOF flying toward locked target!)
+      if (!state.cinemaMode && state.selected) {
+        const s = state.selected;
+        const [wx, wy, wz, vis] = mapWorldPosFn(s.ux ?? s.ux_log ?? 0, s.uy ?? s.uy_log ?? 0, s.uz ?? s.uz_log ?? 0, state.uFocus, state.linearMode);
+        if (vis > 0.5) {
+          const clipX = mvp[0] * wx + mvp[4] * wy + mvp[8] * wz + mvp[12];
+          const clipY = mvp[1] * wx + mvp[5] * wy + mvp[9] * wz + mvp[13];
+          const clipW = mvp[3] * wx + mvp[7] * wy + mvp[11] * wz + mvp[15];
+          const ndcX = clipW > 0.001 ? clipX / clipW : -clipX * 10;
+          const ndcY = clipW > 0.001 ? clipY / clipW : -clipY * 10;
+          const sx = (ndcX * 0.5 + 0.5) * w;
+          const sy = (1.0 - (ndcY * 0.5 + 0.5)) * h;
+          const minX = 278, maxX = w - 328, minY = 98, maxY = h - 96;
+          if (clipW <= 0.001 || sx < minX || sx > maxX || sy < minY || sy > maxY) {
+            const dx = sx - cx, dy = sy - cy;
+            const ang = Math.atan2(dy, dx);
+            const ex = Math.max(minX + 18, Math.min(maxX - 18, cx + Math.cos(ang) * Math.min(w * 0.34, 380)));
+            const ey = Math.max(minY + 18, Math.min(maxY - 18, cy + Math.sin(ang) * Math.min(h * 0.36, 280)));
+            octx.save();
+            octx.translate(ex, ey);
+            octx.rotate(ang);
+            octx.strokeStyle = "#EC4899";
+            octx.fillStyle = "rgba(236, 72, 153, 0.25)";
+            octx.lineWidth = 1.5;
+            octx.beginPath();
+            octx.moveTo(9, 0); octx.lineTo(-6, -6); octx.lineTo(-3, 0); octx.lineTo(-6, 6);
+            octx.closePath();
+            octx.fill(); octx.stroke();
+            octx.restore();
+            octx.font = "700 9.5px ui-monospace, monospace";
+            octx.fillStyle = "#F472B6";
+            octx.textAlign = "center";
+            octx.fillText(s.name.slice(0, 18).toUpperCase(), ex, ey + 17);
+            octx.textAlign = "left";
+          }
         }
       }
 

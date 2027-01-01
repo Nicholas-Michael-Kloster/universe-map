@@ -438,11 +438,29 @@
         float diff = max(ndl, 0.06);
         vec3 col = surf * (0.10 + diff * 1.05) + uBandColor * fres * 0.45;
         outColor = vec4(col, uAlpha);
-      } else {
+      } else if (uBodyType < 4.5) {
         // --- TRANSLUCENT HELIOPAUSE SHELL (120 AU) ---
         float rim = pow(1.0 - ndv, 2.8);
         vec3 col = mix(vec3(0.22, 0.56, 1.0), vec3(0.95, 0.32, 0.64), 0.5 + 0.5 * vLocal.x);
         outColor = vec4(col * (0.28 + rim * 1.35), uAlpha * (0.015 + rim * 0.24));
+      } else if (uBodyType < 5.5) {
+        // --- EXOPLANET MOLTEN LAVA WORLD (T_eq > 900 K) ---
+        float crust = fbm(vLocal * 5.6 + vec3(uTime * 0.03, 0.0, 0.0));
+        float crack = smoothstep(0.54, 0.38, abs(crust - 0.5) * 4.5);
+        vec3 rock = vec3(0.06, 0.05, 0.07) * (0.25 + max(ndl, 0.05));
+        vec3 lava = mix(vec3(1.15, 0.22, 0.08), vec3(1.85, 0.85, 0.25), crack) * crack * 1.45;
+        vec3 haze = vec3(1.1, 0.32, 0.45) * fres * 0.65;
+        outColor = vec4(rock + lava + haze, uAlpha);
+      } else {
+        // --- EXOPLANET CRYSTALLINE ICE WORLD (T_eq < 220 K) ---
+        float ice = fbm(vLocal * 5.2);
+        float ridges = smoothstep(0.42, 0.68, fbm(vLocal * 12.0));
+        vec3 surf = mix(vec3(0.32, 0.56, 0.82), vec3(0.86, 0.94, 1.0), ice * 0.65 + ridges * 0.35);
+        float diff = max(ndl, 0.08);
+        vec3 H = normalize(L + V);
+        float spec = pow(max(dot(N, H), 0.0), 48.0) * 0.65 * max(ndl, 0.0);
+        vec3 atmo = vec3(0.38, 0.78, 1.25) * fres * 0.85;
+        outColor = vec4(surf * (0.14 + diff * 1.08) + vec3(0.85, 0.95, 1.0) * spec + atmo, uAlpha);
       }
     }
   `;
@@ -557,13 +575,35 @@
         vec3 col = (diskCol * disk * (0.55 + 0.75 * swirl) * doppler + ringCol) * horizon;
         float a = clamp((photonRing * 0.95 + disk * 0.72) * uAlpha + (1.0 - horizon) * 0.92 * uAlpha, 0.0, 0.98);
         outColor = vec4(col, a);
-      } else {
+      } else if (uDiskMode < 3.5) {
         // --- VOLUMETRIC SOLAR CORONA & STREAMERS ---
         float rays = 0.72 + 0.28 * sin(ang * 10.0 + uTime * 0.4) * cos(ang * 6.0 - uTime * 0.25);
         float glow = exp(-r * 5.2) * 1.15 + exp(-r * 2.2) * 0.24 * rays;
         float edge = smoothstep(1.0, 0.22, r);
         vec3 col = mix(vec3(0.95, 0.32, 0.06), vec3(1.65, 1.18, 0.52), exp(-r * 5.5));
         outColor = vec4(col * glow * edge, clamp(glow * edge * uAlpha, 0.0, 0.95));
+      } else if (uDiskMode < 4.5) {
+        // --- VOLUMETRIC H-ALPHA / O-III EMISSION NEBULA (ORION M42 & CRAB M1) ---
+        float n1 = fbm2(vLocal * 3.8 + vec2(uTime * 0.02, -uTime * 0.015));
+        float n2 = fbm2(vLocal * 7.4 - vec2(n1 * 1.35, n1 * 0.9));
+        float fil = smoothstep(0.24, 0.78, n1 * 0.55 + n2 * 0.58);
+        float env = smoothstep(1.0, 0.16, r) * (0.35 + 0.65 * exp(-r * 1.7));
+        float trapCore = exp(-r * r * 26.0);
+        vec3 hAlpha = vec3(1.22, 0.22, 0.64) * fil;
+        vec3 oThree = vec3(0.20, 0.72, 1.35) * smoothstep(0.35, 0.80, n2) * (1.0 - r * 0.45);
+        vec3 core = vec3(1.55, 1.45, 1.85) * trapCore;
+        vec3 col = (hAlpha * 0.82 + oThree * 0.75) * env + core;
+        float a = clamp((fil * env * 0.78 + trapCore * 0.90) * uAlpha, 0.0, 0.94);
+        outColor = vec4(col, a);
+      } else {
+        // --- RELATIVISTIC GRAVITATIONAL-WAVE QUADRUPOLE RIPPLE (GW170817 KILONOVA) ---
+        float wave = 0.5 + 0.5 * cos(2.0 * ang - r * 22.0 + uTime * 3.6);
+        float ring = pow(wave, 2.2) * smoothstep(0.08, 0.22, r) * smoothstep(1.0, 0.24, r);
+        float kilonova = exp(-r * r * 36.0);
+        vec3 col = mix(vec3(0.24, 0.58, 1.25), vec3(1.38, 0.34, 0.74), 0.5 + 0.5 * sin(2.0 * ang + uTime * 1.4)) * ring * 1.15;
+        col += vec3(1.9, 1.45, 0.95) * kilonova * 1.4;
+        float a = clamp((ring * 0.68 + kilonova * 0.95) * uAlpha, 0.0, 0.96);
+        outColor = vec4(col, a);
       }
     }
   `;
@@ -665,7 +705,7 @@
       gl.bindVertexArray(null);
     }
 
-    render(mvp, eye, uFocus, linearMode, time, mapWorldPosFn, landmarks) {
+    render(mvp, eye, uFocus, linearMode, time, mapWorldPosFn, landmarks, selectedObj) {
       const gl = this.gl;
       const sLog = 18.0 / Math.max(uFocus, 1.4);
       const rUnit = (uVal) => (linearMode ? Math.pow(10.0, uVal - uFocus) * 1.45 : uVal * sLog * 0.22);
@@ -773,6 +813,93 @@
             gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
             const bhR = Math.max(0.32, Math.min(0.65, mwRadius * 0.11));
             this._drawDisk(mvp, [sx, syRaw, szRaw], rx, ry, bhR, 2.0, bhAlpha * 0.98, time);
+          }
+        }
+      }
+
+      // 4. SCALE 3: PHYSICALLY-PARAMETERIZED 3D EXOPLANET BIOME WORLDS (NASA T_eq + R_earth)
+      const exoAlpha = smoothWindow(uFocus, 10.8, 13.6, 0.9);
+      if (exoAlpha > 0.01 && landmarks && landmarks.length) {
+        const exoTargets = [];
+        if (selectedObj && selectedObj.scale_id === 3) exoTargets.push({ obj: selectedObj, hero: true });
+        for (let i = 0; i < landmarks.length && exoTargets.length < 3; i++) {
+          const lm = landmarks[i];
+          if (lm.scale_id !== 3) continue;
+          const nm = (lm.name || "").toLowerCase();
+          if (nm.includes("proxima cen b") || nm.includes("trappist-1 e") || nm.includes("kepler-186 f")) {
+            if (!exoTargets.some((t) => t.obj.uid === lm.uid)) exoTargets.push({ obj: lm, hero: false });
+          }
+        }
+        gl.enable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        for (const item of exoTargets) {
+          const o = item.obj;
+          const [wx, wy, wz, vis] = mapWorldPosFn(o.ux ?? o.ux_log ?? 0, o.uy ?? o.uy_log ?? 0, o.uz ?? o.uz_log ?? 0, uFocus, linearMode);
+          if (vis < 0.5) continue;
+          const meta = o.meta || {};
+          const teq = Number(meta.pl_eqt) || 255.0;
+          let bType = 0.0; // Temperate ocean habitable world (220..340 K)
+          let baseC = [0.10, 0.30, 0.70], bandC = [0.40, 0.80, 1.00];
+          if (teq < 220.0) { bType = 6.0; baseC = [0.35, 0.62, 0.92]; bandC = [0.85, 0.95, 1.0]; }
+          else if (teq >= 900.0) { bType = 5.0; baseC = [0.18, 0.06, 0.06]; bandC = [1.0, 0.45, 0.15]; }
+          else if (teq > 340.0) { bType = 3.0; baseC = [0.76, 0.44, 0.22]; bandC = [0.96, 0.76, 0.48]; }
+          const rExo = item.hero ? 0.34 : 0.22;
+          this._drawSphere(mvp, eye, [wx, wy, wz], rExo, bType, exoAlpha, baseC, bandC, time * 0.22, time);
+        }
+      }
+
+      // 5. SCALE 5: VOLUMETRIC H-ALPHA / O-III EMISSION NEBULAE (ORION M42 & CRAB M1)
+      const nebAlpha = smoothWindow(uFocus, 13.6, 16.9, 1.0);
+      if (nebAlpha > 0.01 && landmarks && landmarks.length) {
+        gl.disable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        for (let i = 0; i < landmarks.length; i++) {
+          const lm = landmarks[i];
+          if (lm.scale_id !== 5) continue;
+          const nm = lm.name || "";
+          if (nm.startsWith("M42 (NGC1976)") || nm.startsWith("M1 (NGC1952)")) {
+            const [wx, wy, wz, vis] = mapWorldPosFn(lm.ux, lm.uy, lm.uz, uFocus, linearMode);
+            if (vis < 0.5) continue;
+            const rNeb = nm.startsWith("M42") ? 0.85 : 0.68;
+            this._drawDisk(mvp, [wx, wy, wz], rx, ry, rNeb, 4.0, nebAlpha * 0.88, time);
+          }
+        }
+      }
+
+      // 6. SCALE 6: VOLUMETRIC 3D ANDROMEDA SPIRAL GALAXY (M31)
+      const m31Alpha = smoothWindow(uFocus, 16.2, 20.1, 1.1);
+      if (m31Alpha > 0.01 && landmarks && landmarks.length) {
+        for (let i = 0; i < landmarks.length; i++) {
+          const lm = landmarks[i];
+          if (lm.name && lm.name.startsWith("M31 (NGC0224)")) {
+            const [wx, wy, wz, vis] = mapWorldPosFn(lm.ux, lm.uy, lm.uz, uFocus, linearMode);
+            if (vis > 0.5) {
+              gl.disable(gl.DEPTH_TEST);
+              gl.enable(gl.BLEND);
+              gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+              this._drawDisk(mvp, [wx, wy, wz], [0.84, 0.38, 0.38], [-0.36, 0.92, -0.14], 0.95, 0.0, m31Alpha * 0.85, time);
+            }
+            break;
+          }
+        }
+      }
+
+      // 7. SCALE 7: RELATIVISTIC GRAVITATIONAL-WAVE QUADRUPOLE RIPPLE (GW170817 KILONOVA)
+      const gwAlpha = smoothWindow(uFocus, 18.2, 21.1, 1.0);
+      if (gwAlpha > 0.01 && landmarks && landmarks.length) {
+        for (let i = 0; i < landmarks.length; i++) {
+          const lm = landmarks[i];
+          if (lm.name === "GW170817") {
+            const [wx, wy, wz, vis] = mapWorldPosFn(lm.ux, lm.uy, lm.uz, uFocus, linearMode);
+            if (vis > 0.5) {
+              gl.disable(gl.DEPTH_TEST);
+              gl.enable(gl.BLEND);
+              gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+              this._drawDisk(mvp, [wx, wy, wz], rx, ry, 1.05, 5.0, gwAlpha * 0.92, time);
+            }
+            break;
           }
         }
       }

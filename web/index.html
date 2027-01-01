@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nuclide Research ||| · Living Cosmos v5.0 Obsidian Flight Observatory</title>
+  <title>Nuclide Research ||| · Living Cosmos v6.0 Obsidian Flight Observatory</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -22,7 +22,7 @@
   <header class="topbar">
     <div class="brand-wrap">
       <div class="brand-mark">Nuclide Research <span class="tri-bar-b">|</span><span class="tri-bar-w">|</span><span class="tri-bar-p">|</span></div>
-      <div class="brand-sub">Living Cosmos v5.0</div>
+      <div class="brand-sub">Living Cosmos v6.0</div>
     </div>
 
     <div class="search-box">
@@ -122,8 +122,12 @@
         </div>
       </section>
 
-      <!-- Tab 3: 12-Beacon Cosmic Exploration Codex -->
+      <!-- Tab 3: 12-Beacon Cosmic Exploration Codex & Pilot Career -->
       <section id="lpane-mission" class="left-pane">
+        <div class="career-card">
+          <div class="career-rank" id="pilot-rank-val">Orbital Cadet</div>
+          <div class="career-meta">Flown: <span id="pilot-dist-val" class="mono-val">0.00 AU</span></div>
+        </div>
         <div class="mission-head">
           <span>COSMIC DISCOVERIES</span>
           <span id="mission-progress-txt" class="mono-val">0 / 12</span>
@@ -275,6 +279,11 @@
         <span class="gemn-tag">SHIP COMPUTER</span>
       </div>
       <div class="gemn-win-actions">
+        <button id="gemn-btn-prev" class="mini-pill gemn-pip-only" type="button" title="Previous playlist track">&lt;</button>
+        <button id="gemn-btn-next" class="mini-pill gemn-pip-only" type="button" title="Next playlist track">&gt;</button>
+        <button class="mini-pill gemn-snap-btn gemn-pip-only active" data-corner="bl" type="button" title="Snap Bottom-Left">BL</button>
+        <button class="mini-pill gemn-snap-btn gemn-pip-only" data-corner="br" type="button" title="Snap Bottom-Right">BR</button>
+        <button class="mini-pill gemn-snap-btn gemn-pip-only" data-corner="tr" type="button" title="Snap Top-Right">TR</button>
         <button id="gemn-btn-pip" class="mini-pill" type="button" title="Collapse into Mini TV corner screen while flying">Mini TV</button>
         <button id="gemn-btn-expand" class="mini-pill gemn-pip-only" type="button" title="Expand GEM-N Ship Computer">Expand</button>
         <button id="gemn-btn-close" class="mini-pill" type="button" title="Close GEM-N (Shortcut: G)">X</button>
@@ -310,13 +319,18 @@
         <div id="gemn-yt-status" class="gemn-status-line">STANDBY · Paste any YouTube link or choose a channel</div>
 
         <form id="gemn-yt-form" class="gemn-yt-form">
-          <input id="gemn-yt-input" class="gemn-input" type="text" placeholder="Paste YouTube URL or 11-char ID (watch?v=, youtu.be/, live/)..." autocomplete="off">
+          <input id="gemn-yt-input" class="gemn-input" type="text" placeholder="Paste YouTube URL, 11-char ID, or search keywords..." autocomplete="off">
           <button class="hud-btn active mini-btn" type="submit">Tune</button>
+          <button id="gemn-yt-addq" class="hud-btn mini-btn" type="button" title="Add video to Ship Playlist">+Q</button>
+          <button id="gemn-yt-find" class="hud-btn mini-btn" type="button" title="Search YouTube in new tab">Find</button>
           <button id="gemn-yt-mini" class="hud-btn mini-btn" type="button" title="Shrink to Mini TV overlay">Mini</button>
           <button id="gemn-yt-stop" class="hud-btn mini-btn" type="button" title="Return Holoscreen to standby">Off</button>
         </form>
 
-        <div class="gemn-sublabel">VERIFIED DEEP-SPACE CHANNELS</div>
+        <div class="gemn-sublabel">SHIP PLAYLIST QUEUE</div>
+        <div id="gemn-yt-queue" class="gemn-presets"></div>
+
+        <div class="gemn-sublabel">VERIFIED DEEP-SPACE &amp; MUSIC CHANNELS</div>
         <div id="gemn-yt-presets" class="gemn-presets"></div>
       </section>
 
@@ -360,7 +374,7 @@
           <div class="kpi-card"><div class="kpi-label">Sector</div><div id="gemn-tel-scale" class="gemn-tel-val">--</div></div>
           <div class="kpi-card"><div class="kpi-label">Galactic</div><div id="gemn-tel-coords" class="gemn-tel-val">--</div></div>
           <div class="kpi-card"><div class="kpi-label">Velocity</div><div id="gemn-tel-speed" class="gemn-tel-val">--</div></div>
-          <div class="kpi-card"><div class="kpi-label">Autopilot</div><div id="gemn-tel-mode" class="gemn-tel-val">--</div></div>
+          <div class="kpi-card"><div class="kpi-label">Pilot Career</div><div id="gemn-tel-mode" class="gemn-tel-val">--</div></div>
         </div>
 
         <div class="gemn-sublabel">GEM-N INTERACTIVE FLIGHT SHELL</div>

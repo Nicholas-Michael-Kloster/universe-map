@@ -172,12 +172,15 @@ def test_living_cosmos_web_bundle_and_sympy_receipt():
 
     gfx = (ROOT / "web" / "graphics_v4.js").read_text(encoding="utf-8")
     assert "HDRBloomPipeline" in gfx and "CelestialVolumeRenderer" in gfx and "acesFilmic" in gfx
+    assert "EXOPLANET MOLTEN LAVA WORLD" in gfx and "GRAVITATIONAL-WAVE QUADRUPOLE RIPPLE" in gfx
 
     flt = (ROOT / "web" / "flight_v5.js").read_text(encoding="utf-8")
     assert "FlightController" in flt and "COSMIC_BEACONS" in flt and "drawFlightHUD" in flt
+    assert "PILOT_RANKS" in flt and "setOrbitAnchor" in flt
 
     gemn = (ROOT / "web" / "gem_n_ship.js").read_text(encoding="utf-8")
     assert "GemNShipComputer" in gemn and "YOUTUBE_PRESETS" in gemn and "youtube-nocookie.com/embed/" in gemn
+    assert "snapCorner" in gemn and "stepQueue" in gemn
 
     cli_src = (ROOT / "src" / "universe_map" / "cli.py").read_text(encoding="utf-8")
     assert "script-src 'self'" in cli_src and "frame-src https://www.youtube-nocookie.com" in cli_src

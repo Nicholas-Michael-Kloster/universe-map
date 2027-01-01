@@ -349,20 +349,63 @@ html, body {
 
 .gemn-pane.active { display: flex; }
 
-/* Mini TV Corner PiP Mode */
+/* Mini TV Corner PiP Mode + 4-Corner Windshield Snap */
 .gemn-window.pip-mode {
-  width: 332px;
-  left: 274px;
-  bottom: 84px;
+  width: 348px;
+}
+
+.gemn-window.gemn-corner-bl { left: 274px; right: auto; bottom: 84px; top: auto; }
+.gemn-window.gemn-corner-br { right: 320px; left: auto; bottom: 84px; top: auto; }
+.gemn-window.gemn-corner-tl { left: 274px; right: auto; top: 72px; bottom: auto; }
+.gemn-window.gemn-corner-tr { right: 320px; left: auto; top: 72px; bottom: auto; }
+
+.career-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 9px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(236, 72, 153, 0.14));
+  border: 1px solid rgba(96, 165, 250, 0.32);
+  margin-bottom: 2px;
+}
+
+.career-rank {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.career-meta {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-align: right;
 }
 
 .gemn-window.pip-mode .gemn-tabs,
+.gemn-window.pip-mode .gemn-tag,
 .gemn-window.pip-mode .gemn-yt-form,
 .gemn-window.pip-mode .gemn-presets,
 .gemn-window.pip-mode .gemn-sublabel,
 .gemn-window.pip-mode .gemn-status-line,
 .gemn-window.pip-mode #gemn-btn-pip {
   display: none;
+}
+
+.gemn-window.pip-mode .gemn-brand {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gemn-window.pip-mode .gemn-win-actions {
+  gap: 3px;
+}
+
+.gemn-window.pip-mode .gemn-win-actions .mini-pill {
+  padding: 2px 5px;
+  font-size: 9px;
 }
 
 .gemn-window.pip-mode .gemn-pip-only { display: inline-flex; }

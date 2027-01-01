@@ -10,8 +10,11 @@
   "use strict";
 
   const YOUTUBE_PRESETS = [
+    { id: "4xDzrJKXOOY", label: "Synthwave Radio",  desc: "Lofi Girl · 24/7 Synthwave Space Flight Radio" },
     { id: "l3QQQu7QLoM", label: "NASA 4K Sun",      desc: "NASA Goddard · A Decade of Sun (4K)" },
+    { id: "xrGAQCq9BMU", label: "Cassini Saturn",   desc: "NASA JPL · Cassini Grand Finale at Saturn" },
     { id: "1C_zuHf6lP4", label: "JWST Deep Field",  desc: "NASA · First Images from James Webb" },
+    { id: "oAVjF_7ensg", label: "Hubble 3D HUDF",   desc: "Deep Astronomy · Hubble Ultra Deep Field 3D" },
     { id: "nr5Pj6GQL2o", label: "Moon 4K Tour",     desc: "NASA Goddard · Tour of the Moon (4K)" },
     { id: "S6qw5_YA8iE", label: "Black Hole 360",   desc: "Relativistic Kerr Horizon Simulation" },
     { id: "4czjS9h4Fpg", label: "Mars Landing 4K",  desc: "NASA · Perseverance Mars Touchdown" },
@@ -21,6 +24,7 @@
   const STORAGE_KEY_LOG = "nuclide_gemn_ship_log_v5";
   const STORAGE_KEY_FEED = "nuclide_gemn_ship_feed_v5";
   const STORAGE_KEY_YT = "nuclide_gemn_ship_yt_v5";
+  const STORAGE_KEY_QUEUE = "nuclide_gemn_ship_queue_v6";
 
   const YT_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 
@@ -76,17 +80,92 @@
       this.offsetX = 0;
       this.offsetY = 0;
       this.termLines = [
-        "GEM-N ||| Ship Computer v5.0 online (Obsidian Optical Bus).",
-        "Type 'help' for flight, holoscreen, and broadcast commands.",
+        "GEM-N ||| Ship Computer v6.0 online (Obsidian Optical Bus).",
+        "Type 'help' for flight, holoscreen, playlist, and broadcast commands.",
       ];
       this.feed = this._loadFeed();
+      this.queue = this._loadQueue();
+      this.queueIdx = 0;
+      this.corner = "bl";
       this._bindDOM();
       this._renderPresets();
+      this._renderQueue();
       this._renderFeed();
       this._renderTerm();
       this._loadSavedLog();
       this._loadSavedVideoId();
       this._startTelemetryTick();
+    }
+
+    _loadQueue() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY_QUEUE);
+        const arr = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(arr) && arr.length) return arr.slice(0, 12);
+      } catch (_e) {}
+      return [
+        { id: YOUTUBE_PRESETS[0].id, label: YOUTUBE_PRESETS[0].label },
+        { id: YOUTUBE_PRESETS[1].id, label: YOUTUBE_PRESETS[1].label },
+        { id: YOUTUBE_PRESETS[2].id, label: YOUTUBE_PRESETS[2].label },
+      ];
+    }
+
+    _saveQueue() {
+      try { window.localStorage.setItem(STORAGE_KEY_QUEUE, JSON.stringify(this.queue.slice(0, 12))); } catch (_e) {}
+    }
+
+    _renderQueue() {
+      const box = document.getElementById("gemn-yt-queue");
+      if (!box) return;
+      box.innerHTML = "";
+      this.queue.forEach((item, idx) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "mini-pill gemn-q-item" + (this.currentVideoId === item.id ? " active" : "");
+        chip.textContent = `${idx + 1}. ${item.label}`;
+        chip.title = `Play ${item.label} (${item.id})`;
+        chip.addEventListener("click", () => {
+          this.queueIdx = idx;
+          this.loadYouTube(item.id, item.label, true);
+        });
+        box.appendChild(chip);
+      });
+    }
+
+    addToQueue(raw) {
+      const vid = parseYouTubeId(raw);
+      if (!vid) {
+        this._setYtStatus("Paste a valid YouTube link or 11-char ID to queue.");
+        return;
+      }
+      if (!this.queue.some((q) => q.id === vid)) {
+        const preset = YOUTUBE_PRESETS.find((p) => p.id === vid);
+        this.queue.push({ id: vid, label: preset ? preset.label : `YT ${vid.slice(0, 6)}` });
+        if (this.queue.length > 12) this.queue.shift();
+        this._saveQueue();
+      }
+      this._renderQueue();
+      this._setYtStatus(`QUEUED · ${vid} (${this.queue.length} tracks in Ship Playlist)`);
+    }
+
+    stepQueue(dir) {
+      if (!this.queue.length) return;
+      this.queueIdx = ((this.queueIdx + dir) % this.queue.length + this.queue.length) % this.queue.length;
+      const item = this.queue[this.queueIdx];
+      this.loadYouTube(item.id, item.label, true);
+    }
+
+    snapCorner(corner) {
+      if (!this.win) return;
+      this.corner = corner;
+      this.offsetX = 0;
+      this.offsetY = 0;
+      this.win.style.transform = "";
+      this.win.classList.remove("gemn-corner-bl", "gemn-corner-br", "gemn-corner-tl", "gemn-corner-tr");
+      this.win.classList.add(`gemn-corner-${corner}`);
+      document.querySelectorAll(".gemn-snap-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.corner === corner);
+      });
     }
 
     _loadFeed() {
@@ -143,6 +222,16 @@
       const btnExpand = document.getElementById("gemn-btn-expand");
       if (btnExpand) btnExpand.addEventListener("click", () => this.setPip(false));
 
+      const btnPrevTrack = document.getElementById("gemn-btn-prev");
+      if (btnPrevTrack) btnPrevTrack.addEventListener("click", () => this.stepQueue(-1));
+
+      const btnNextTrack = document.getElementById("gemn-btn-next");
+      if (btnNextTrack) btnNextTrack.addEventListener("click", () => this.stepQueue(1));
+
+      document.querySelectorAll(".gemn-snap-btn").forEach((btn) => {
+        btn.addEventListener("click", () => this.snapCorner(btn.dataset.corner));
+      });
+
       // Tab switching inside GEM-N
       document.querySelectorAll(".gemn-tab").forEach((tab) => {
         tab.addEventListener("click", () => this.switchTab(tab.dataset.gtab));
@@ -189,6 +278,19 @@
       }
       const btnStopYt = document.getElementById("gemn-yt-stop");
       if (btnStopYt) btnStopYt.addEventListener("click", () => this.stopYouTube());
+
+      const btnAddQueue = document.getElementById("gemn-yt-addq");
+      if (btnAddQueue && ytInput) {
+        btnAddQueue.addEventListener("click", () => this.addToQueue(ytInput.value || this.currentVideoId || YOUTUBE_PRESETS[0].id));
+      }
+
+      const btnFindYt = document.getElementById("gemn-yt-find");
+      if (btnFindYt) {
+        btnFindYt.addEventListener("click", () => {
+          const q = (ytInput && ytInput.value.trim() && !parseYouTubeId(ytInput.value)) ? ytInput.value.trim() : "space ambient 4k nasa";
+          window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, "_blank", "noopener,noreferrer");
+        });
+      }
 
       const btnYtMini = document.getElementById("gemn-yt-mini");
       if (btnYtMini) btnYtMini.addEventListener("click", () => {
@@ -286,6 +388,7 @@
       document.querySelectorAll(".gemn-ch-pill").forEach((p) => {
         p.classList.toggle("active", p.dataset.vid === videoId);
       });
+      this._renderQueue();
       this._setYtStatus(`TUNED · ${this.currentVideoTitle}`);
       this._logTerm(`holoscreen: tuned youtube-nocookie/${videoId}`);
     }
@@ -356,7 +459,7 @@
         ? `${snap.selectedName} (${snap.selectedDist || snap.scaleDist})`
         : `${snap.scaleLabel} (${snap.scaleDist})`;
       const ytNote = this.currentVideoId ? ` | Watching on Ship Holoscreen` : "";
-      const txt = `Cruising past ${loc} in Living Cosmos v5.0 | Galactic l ${snap.lDeg.toFixed(1)} deg, b ${snap.bDeg >= 0 ? "+" : ""}${snap.bDeg.toFixed(1)} deg | ${snap.discoveries}/${snap.totalBeacons} Beacons Locked${ytNote} | Nuclide Research |||`;
+      const txt = `Cruising past ${loc} in Living Cosmos v6.0 (${snap.pilotRank}) | Galactic l ${snap.lDeg.toFixed(1)} deg, b ${snap.bDeg >= 0 ? "+" : ""}${snap.bDeg.toFixed(1)} deg | ${snap.discoveries}/${snap.totalBeacons} Beacons${ytNote} | Nuclide Research |||`;
       box.value = sanitizeShareText(txt);
       this._updateCharCount();
     }
@@ -618,7 +721,7 @@
       setTxt("gemn-tel-scale", s.scaleLabel);
       setTxt("gemn-tel-coords", `l ${s.lDeg.toFixed(1)}° · b ${s.bDeg >= 0 ? "+" : ""}${s.bDeg.toFixed(1)}°`);
       setTxt("gemn-tel-speed", s.speedLabel);
-      setTxt("gemn-tel-mode", `${s.freeFlight ? "6-DOF" : "ORBIT"} · FOV ${s.fovDeg.toFixed(0)}°`);
+      setTxt("gemn-tel-mode", `${s.pilotRank} · ${s.totalDistLabel}`);
     }
 
     _startTelemetryTick() {

@@ -233,6 +233,19 @@
           osc.start();
           this.oscs.push(osc);
         });
+        // Velvety 6-DOF Starship Thruster & Hyperdrive Sub-Bass Engine Bus
+        this.engineOsc = ctx.createOscillator();
+        this.engineFilter = ctx.createBiquadFilter();
+        this.engineGain = ctx.createGain();
+        this.engineOsc.type = "sawtooth";
+        this.engineOsc.frequency.value = 46.0;
+        this.engineFilter.type = "lowpass";
+        this.engineFilter.frequency.value = 110.0;
+        this.engineGain.gain.value = 0.0001;
+        this.engineOsc.connect(this.engineFilter);
+        this.engineFilter.connect(this.engineGain);
+        this.engineGain.connect(this.master);
+        this.engineOsc.start();
       }
       this.master.gain.setTargetAtTime(0.14, ctx.currentTime, 0.45);
       this.active = true;
@@ -249,10 +262,29 @@
       this.baseCutoff = 220 + (1.0 - norm * 0.55) * 480;
       this.filter.frequency.setTargetAtTime(this.baseCutoff, this.ctx.currentTime, 0.2);
     }
-    updateWarp(warpFactor) {
+    updateWarp(warpFactor, speedNorm = 0) {
       if (!this.active || !this.filter || !this.ctx) return;
       const base = this.baseCutoff || 360;
       this.filter.frequency.setTargetAtTime(base + warpFactor * 520, this.ctx.currentTime, 0.12);
+      if (this.engineOsc && this.engineGain && this.engineFilter) {
+        const thrust = Math.max(warpFactor, speedNorm);
+        this.engineOsc.frequency.setTargetAtTime(46.0 + thrust * 68.0, this.ctx.currentTime, 0.10);
+        this.engineFilter.frequency.setTargetAtTime(95.0 + thrust * 240.0, this.ctx.currentTime, 0.10);
+        this.engineGain.gain.setTargetAtTime(0.0005 + thrust * 0.16, this.ctx.currentTime, 0.10);
+      }
+    }
+    playHoverTick() {
+      if (!this.active) return;
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "sine"; osc.frequency.value = 980;
+      osc.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.035, now + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+      osc.start(now); osc.stop(now + 0.05);
     }
     playBeaconChime() {
       if (!this.active) return;
@@ -895,7 +927,11 @@
       return;
     }
     if (flight) {
+      const prevHov = flight.hovered;
       flight.hovered = findLandmarkAtCursor(e.clientX, e.clientY, 24);
+      if (flight.hovered && (!prevHov || prevHov.uid !== flight.hovered.uid)) {
+        audio.playHoverTick();
+      }
     }
   });
   canvas.addEventListener("pointerup", (e) => {
@@ -953,6 +989,10 @@
     if (progBar) { progBar.max = totalN; progBar.value = foundN; }
     const dockDisc = document.getElementById("dock-discoveries");
     if (dockDisc) dockDisc.textContent = `${foundN}/${totalN}`;
+    const rankEl = document.getElementById("pilot-rank-val");
+    if (rankEl) rankEl.textContent = flight.getPilotRank();
+    const distEl = document.getElementById("pilot-dist-val");
+    if (distEl) distEl.textContent = flight.formatTotalDistance();
     document.querySelectorAll(".beacon-item").forEach((el) => {
       const done = flight.discovered.has(el.dataset.beaconId);
       el.classList.toggle("scanned", done);
@@ -1055,8 +1095,7 @@
     if (!preset) return;
     if (flight) {
       flight.triggerScaleWarp(preset.u - state.uFocus);
-      flight.offset = [0, 0, 0];
-      flight.vel = [0, 0, 0];
+      flight.resetOrigin();
     }
     state.targetUFocus = preset.u;
     state.targetCamDist = preset.camDist;
@@ -1118,20 +1157,28 @@
     }
     const u = Math.hypot(obj.ux ?? obj.ux_log ?? 0, obj.uy ?? obj.uy_log ?? 0, obj.uz ?? obj.uz_log ?? 0);
     if (flyCamera && u > 0.5) {
-      const targetPreset = SCALE_PRESETS.find((p) => p.id === obj.scale_id) || activePresetForU(u);
+      const nextU = Math.max(1.2, Math.min(21.4, u));
+      const [wx, wy, wz, vis] = mapWorldPosition(obj.ux ?? obj.ux_log ?? 0, obj.uy ?? obj.uy_log ?? 0, obj.uz ?? obj.uz_log ?? 0, nextU, state.linearMode);
+      const isHeroVolume = obj.scale_id === 3 || obj.name === "Saturn" || obj.name === "GW170817" || (obj.name || "").startsWith("M42") || (obj.name || "").startsWith("M1 ") || (obj.name || "").startsWith("M31");
       if (flight) {
-        flight.triggerScaleWarp(u - state.uFocus);
+        flight.triggerScaleWarp(nextU - state.uFocus);
         flight.freeFlight = false;
-        flight.offset = [0, 0, 0];
         flight.vel = [0, 0, 0];
+        if (vis > 0.5 && isHeroVolume) {
+          flight.setOrbitAnchor([wx, wy, wz]);
+          flight.offset = [wx, wy, wz];
+        } else {
+          flight.setOrbitAnchor([0, 0, 0]);
+        }
         syncFlightUI();
       }
-      state.targetUFocus = Math.max(1.2, Math.min(21.4, u));
-      if (targetPreset) state.targetCamDist = targetPreset.camDist;
+      state.targetUFocus = nextU;
+      const targetPreset = SCALE_PRESETS.find((p) => p.id === obj.scale_id) || activePresetForU(nextU);
+      state.targetCamDist = isHeroVolume ? (obj.scale_id === 3 ? 1.35 : obj.name === "Saturn" ? 1.45 : 2.35) : (targetPreset ? targetPreset.camDist : 4.4);
       zoomSlider.value = state.targetUFocus.toFixed(2);
       const gx = obj.ux ?? obj.ux_log ?? 1, gy = obj.uy ?? obj.uy_log ?? 0, gz = obj.uz ?? obj.uz_log ?? 0;
       state.targetYaw = Math.atan2(gy, gx) + 0.35;
-      state.targetPitch = Math.max(-1.2, Math.min(1.2, Math.asin(Math.max(-1, Math.min(1, gz / u))) + 0.25));
+      state.targetPitch = Math.max(-1.1, Math.min(1.1, Math.asin(Math.max(-1, Math.min(1, gz / u))) + 0.22));
       syncScaleUI();
     }
     renderInspector(obj);
@@ -1681,7 +1728,9 @@
         velEl.textContent = flight.formatSpeedLabel(state.uFocus);
         velEl.classList.toggle("warp", flight.warpFactor > 0.28);
       }
-      audio.updateWarp(flight.warpFactor);
+      const pDistEl = document.getElementById("pilot-dist-val");
+      if (pDistEl) pDistEl.textContent = flight.formatTotalDistance();
+      audio.updateWarp(flight.warpFactor, flight.speedNorm);
     }
 
     // Begin HDR Scene FBO (falls back seamlessly to screen FBO if unavailable)
@@ -1714,9 +1763,9 @@
       gl.drawElements(gl.TRIANGLES, cmbSphere.count, gl.UNSIGNED_SHORT, 0);
     }
 
-    // 1b. Living Cosmos v4.0 3D Volumetric Celestial Bodies (Rayleigh Earth, Solar Corona, Saturn Rings, Milky Way Spiral, Sgr A*)
+    // 1b. Living Cosmos v6.0 3D Volumetric Celestial Bodies (Earth, Sun/Saturn, Exoplanets, Orion/Crab Nebulae, Milky Way/M31, GW170817)
     if (state.showVolumes && celestialVolumes) {
-      celestialVolumes.render(mvp, eye, state.uFocus, state.linearMode, now * 0.001 + state.simTime, mapWorldPosition, state.landmarks);
+      celestialVolumes.render(mvp, eye, state.uFocus, state.linearMode, now * 0.001 + state.simTime, mapWorldPosition, state.landmarks, state.selected);
     }
 
     // 2. Galactic Grid & Zone of Avoidance Bands
@@ -1911,7 +1960,7 @@
         pctx.fillRect(0, 619, 1200, 2);
         pctx.fillStyle = "#F8FAFC";
         pctx.font = "700 17px system-ui, sans-serif";
-        pctx.fillText("Nuclide Research |||  Living Cosmos v5.0", 24, 653);
+        pctx.fillText("Nuclide Research |||  Living Cosmos v6.0", 24, 653);
         const pPreset = activePresetForU(state.uFocus);
         const rPc = LOG_R0_PC * (Math.pow(10, state.uFocus) - 1);
         const lDeg = (((-state.yaw * 180) / Math.PI) % 360 + 360) % 360;
@@ -2095,6 +2144,8 @@
               speedLabel: flight ? flight.formatSpeedLabel(state.uFocus) : "0.00 km/s",
               discoveries: flight ? flight.discovered.size : 0,
               totalBeacons: window.LivingCosmosFlight ? window.LivingCosmosFlight.COSMIC_BEACONS.length : 12,
+              pilotRank: flight ? flight.getPilotRank() : "Orbital Cadet",
+              totalDistLabel: flight ? flight.formatTotalDistance() : "0.00 AU",
             };
           },
           flyToQuery: (q) => findAndSelectQuery(q),
