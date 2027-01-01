@@ -18,14 +18,14 @@
   const WIEN_B_NM_K = 2897771.955;
 
   const SCALE_PRESETS = [
-    { id: 1, name: "Earth Orbit", u: 1.92, camDist: 2.8, desc: "LEO / MEO / GEO Satellites" },
-    { id: 2, name: "Solar System", u: 6.25, camDist: 3.1, desc: "Planets, Kirkwood Belt, Trojans & Voyagers" },
-    { id: 3, name: "Exoplanets", u: 12.6, camDist: 3.4, desc: "6,460 Confirmed Worlds" },
-    { id: 4, name: "Milky Way Stars", u: 14.3, camDist: 3.8, desc: "Hipparcos + Gaia DR3 (100 kyr Drift)" },
-    { id: 5, name: "Deep Sky & Dust", u: 15.6, camDist: 4.0, desc: "OpenNGC + Planck Clumps + JWST/HST" },
-    { id: 6, name: "Cosmic Web", u: 19.3, camDist: 4.2, desc: "2MRS, 6dFGS, Clusters, QSOs" },
-    { id: 7, name: "Relativistic", u: 19.8, camDist: 4.4, desc: "GWOSC, Pulsars, Fermi" },
-    { id: 8, name: "Observable Edge", u: 21.14, camDist: 4.8, desc: "Planck 2018 CMB (z=1089.8)" },
+    { id: 1, name: "Earth Orbit", u: 1.92, camDist: 4.9, desc: "LEO / MEO / GEO Satellites" },
+    { id: 2, name: "Solar System", u: 6.25, camDist: 5.7, desc: "Planets, Kirkwood Belt, Trojans & Voyagers" },
+    { id: 3, name: "Exoplanets", u: 12.6, camDist: 3.8, desc: "6,460 Confirmed Worlds" },
+    { id: 4, name: "Milky Way Stars", u: 14.3, camDist: 5.6, desc: "Hipparcos + Gaia DR3 (100 kyr Drift)" },
+    { id: 5, name: "Deep Sky & Dust", u: 15.6, camDist: 4.6, desc: "OpenNGC + Planck Clumps + JWST/HST" },
+    { id: 6, name: "Cosmic Web", u: 19.3, camDist: 4.4, desc: "2MRS, 6dFGS, Clusters, QSOs" },
+    { id: 7, name: "Relativistic", u: 19.8, camDist: 4.6, desc: "GWOSC, Pulsars, Fermi" },
+    { id: 8, name: "Observable Edge", u: 21.14, camDist: 5.0, desc: "Planck 2018 CMB (z=1089.8)" },
   ];
 
   // Minimal 4x4 column-major matrix math
@@ -313,6 +313,10 @@
     showGrid: true,
     showLabels: true,
     showCMB: true,
+    showVolumes: true,
+    hdrBloom: true,
+    bloomStrength: 0.85,
+    cinemaMode: false,
     warpSpeed: 0.0,
     simTime: 0.0,
     deepTimeKyr: 0.0,
@@ -379,7 +383,8 @@
     return p;
   }
 
-  // 1. Cosmic Point-Cloud Shader
+  // 1. Living Cosmos v4.0 Optical Airy-Disk + Diffraction-Spike Cosmic Point Shader
+  //    True radial scale-shedding eliminates center clutter while making the active scale shimmer in HDR!
   const ptVS = `#version 300 es
     precision highp float;
     layout(location = 0) in vec3 aLogPos;
@@ -398,6 +403,7 @@
 
     out vec3 vColor;
     out float vAlpha;
+    out float vPtSize;
 
     vec3 applyTimeMotion(vec3 lp, int sid, float t) {
       if (t <= 0.0) return lp;
@@ -420,6 +426,7 @@
         gl_PointSize = 0.0;
         vAlpha = 0.0;
         vColor = vec3(0.0);
+        vPtSize = 0.0;
         return;
       }
 
@@ -428,13 +435,31 @@
       vec3 dir = (u > 1e-6) ? (lp / u) : vec3(0.0);
       vec3 worldPos;
       float fade = 1.0;
+      float sizeScale = 1.0;
 
       if (uLinearMode < 0.5) {
         float s = 18.0 / max(uFocus, 1.4);
         float rScaled = u * s * 0.22;
         worldPos = vec3(dir.x * rScaled, dir.z * rScaled, dir.y * rScaled);
-        float dFocus = abs(u - uFocus);
-        fade = clamp(1.12 - 0.075 * dFocus, 0.22, 1.0);
+        float du = u - uFocus;
+        // Optical Depth-of-Field Scale Shedding:
+        //  - Active cosmic shell (|du| < 2.2): crisp & luminous
+        //  - Inner foreground shells (du < -2.4, e.g. Earth satellites when viewing Milky Way):
+        //    shed cleanly so no giant center snowball blocks the view!
+        //  - Outer background shells (du > 2.2): soft velvet pinpoint starfield
+        if (du < -2.2) {
+          float excess = -du - 2.2;
+          fade = exp(-0.48 * excess * excess) * 0.55;
+          sizeScale = clamp(1.0 - excess * 0.16, 0.35, 1.0);
+        } else if (du > 2.2) {
+          float excess = du - 2.2;
+          fade = max(0.10, exp(-0.22 * excess) * 0.52);
+          sizeScale = clamp(1.0 - excess * 0.10, 0.45, 1.0);
+        } else {
+          fade = 0.35 + 0.65 * exp(-0.18 * du * du);
+        }
+        // Always keep JWST/HST sky footprints crisp when user toggles them ON
+        if (sid == 9) { fade = 0.92; sizeScale = 1.15; }
       } else {
         float du = u - uFocus;
         if (du < -2.35 || du > 1.35) {
@@ -442,11 +467,21 @@
           gl_PointSize = 0.0;
           vAlpha = 0.0;
           vColor = vec3(0.0);
+          vPtSize = 0.0;
           return;
         }
         float rLin = pow(10.0, du) * 1.45;
         worldPos = vec3(dir.x * rLin, dir.z * rLin, dir.y * rLin);
-        fade = smoothstep(-2.35, -1.6, du) * (1.0 - smoothstep(0.95, 1.35, du));
+        fade = smoothstep(-2.35, -1.5, du) * (1.0 - smoothstep(0.95, 1.35, du));
+      }
+
+      if (fade < 0.025) {
+        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+        gl_PointSize = 0.0;
+        vAlpha = 0.0;
+        vColor = vec3(0.0);
+        vPtSize = 0.0;
+        return;
       }
 
       vec3 col = aColor;
@@ -460,19 +495,21 @@
 
       if (uZoeMode > 0.5) {
         if (aMeta.z > 0.5) {
-          col = mix(col, vec3(0.96, 0.32, 0.64), 0.85);
-          fade = min(1.0, fade * 1.35);
+          col = mix(col, vec3(0.98, 0.30, 0.64), 0.88);
+          fade = min(1.0, fade * 1.45);
         } else {
-          fade *= 0.26;
+          fade *= 0.22;
         }
       }
 
       vec4 clip = uMVP * vec4(worldPos, 1.0);
       gl_Position = clip;
-      float persp = clamp(3.6 / max(clip.w, 0.35), 0.55, 3.2);
-      gl_PointSize = clamp(aMeta.x * persp * uPointGain * uDpr, 1.1, 22.0);
+      float persp = clamp(3.4 / max(clip.w, 0.40), 0.52, 2.8);
+      float sz = clamp(aMeta.x * sizeScale * persp * uPointGain * uDpr * 0.92, 1.05, 20.0);
+      gl_PointSize = sz;
+      vPtSize = sz;
       vColor = col;
-      vAlpha = clamp(fade * uPointGain * 0.82, 0.08, 1.0);
+      vAlpha = clamp(fade * uPointGain * 0.68, 0.04, 1.0);
     }
   `;
 
@@ -480,14 +517,24 @@
     precision highp float;
     in vec3 vColor;
     in float vAlpha;
+    in float vPtSize;
     out vec4 outColor;
     void main() {
       vec2 c = gl_PointCoord - vec2(0.5);
       float r2 = dot(c, c);
       if (r2 > 0.25) discard;
-      float core = exp(-r2 * 15.0);
-      float halo = exp(-r2 * 4.2) * 0.45;
-      outColor = vec4(vColor * (0.75 + 0.55 * core), (core + halo) * vAlpha);
+      // Tight optical Airy core + subtle chromatic halo
+      float core = exp(-r2 * 34.0);
+      float halo = exp(-r2 * 6.8) * 0.32;
+      // Gossamer 4-point JWST/Hubble optical diffraction spikes strictly on brightest hero stars
+      float spikeMask = smoothstep(5.8, 11.5, vPtSize);
+      float sx = exp(-abs(c.y) * 54.0) * exp(-abs(c.x) * 6.5);
+      float sy = exp(-abs(c.x) * 54.0) * exp(-abs(c.y) * 6.5);
+      float spikes = (sx + sy) * 0.42 * spikeMask;
+      // HDR hot core luminance (>1.0 triggers smooth optical bloom!)
+      vec3 hdrCol = mix(vColor, vec3(1.0, 0.98, 0.95), core * 0.52) * (1.05 + core * 1.55);
+      float a = clamp((core + halo + spikes) * vAlpha, 0.0, 1.0);
+      outColor = vec4(hdrCol, a);
     }
   `;
 
@@ -664,6 +711,9 @@
   const cmbSphere = createSphereBuffers(48, 96);
   const gridBuf = createGridBuffers();
   const zoeBuf = createZoeBandBuffers();
+  const hdrPipeline = window.LivingCosmosV4 ? new window.LivingCosmosV4.HDRBloomPipeline(gl) : null;
+  const celestialVolumes = window.LivingCosmosV4 ? new window.LivingCosmosV4.CelestialVolumeRenderer(gl) : null;
+  let lastMvp = null;
   let constBuf = { vao: null, vbo: null, count: 0 };
   let orbitBuf = { vao: null, vbo: null, count: 0 };
   let driftTrailBuf = { vao: null, vbo: null, count: 0 };
@@ -698,6 +748,7 @@
     overlay.height = Math.floor(heightCss * dpr);
     octx.setTransform(dpr, 0, 0, dpr, 0, 0);
     gl.viewport(0, 0, canvas.width, canvas.height);
+    if (hdrPipeline) hdrPipeline.resize(canvas.width, canvas.height);
   }
   window.addEventListener("resize", resize);
   resize();
@@ -752,11 +803,12 @@
     }
   }
 
-  // Camera Interaction
+  // Camera Interaction + Direct 3D Click-to-Select Landmark
+  let downX = 0, downY = 0;
   canvas.addEventListener("pointerdown", (e) => {
     state.dragging = true;
-    state.lastX = e.clientX;
-    state.lastY = e.clientY;
+    downX = state.lastX = e.clientX;
+    downY = state.lastY = e.clientY;
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener("pointermove", (e) => {
@@ -769,7 +821,24 @@
     state.targetPitch = Math.max(-1.48, Math.min(1.48, state.targetPitch + dy * 0.0055));
     state.pitch = state.targetPitch;
   });
-  canvas.addEventListener("pointerup", () => { state.dragging = false; });
+  canvas.addEventListener("pointerup", (e) => {
+    state.dragging = false;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) < 5 && lastMvp && state.landmarks.length) {
+      let best = null, bestD = 26;
+      const activePreset = activePresetForU(state.uFocus);
+      for (let i = 0; i < state.landmarks.length; i++) {
+        const obj = state.landmarks[i];
+        if (Math.abs(obj.scale_id - activePreset.id) > 1) continue;
+        const [wx, wy, wz, vis] = mapWorldPosition(obj.ux, obj.uy, obj.uz, state.uFocus, state.linearMode);
+        if (vis < 0.5) continue;
+        const p = projectPoint(lastMvp, wx, wy, wz, widthCss, heightCss);
+        if (!p) continue;
+        const d = Math.hypot(p.sx - e.clientX, p.sy - e.clientY);
+        if (d < bestD) { bestD = d; best = obj; }
+      }
+      if (best) selectObject(best, true);
+    }
+  });
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
     if (e.shiftKey) {
@@ -796,6 +865,8 @@
     document.getElementById("dock-scale-name").textContent = `Scale ${p.id}: ${p.name}`;
     document.getElementById("dock-scale-dist").textContent = `Radius ~ ${formatDistancePc(rPc)}`;
     document.getElementById("dock-logr").textContent = state.targetUFocus.toFixed(2);
+    const cc = document.getElementById("cinema-caption");
+    if (cc) cc.textContent = `Scale ${p.id}: ${p.name} · Radius ~ ${formatDistancePc(rPc)}`;
     document.querySelectorAll(".scale-jump-btn").forEach((btn) => {
       btn.classList.toggle("active", Number(btn.dataset.scaleId) === p.id);
     });
@@ -1228,6 +1299,26 @@
   document.getElementById("btn-grid").addEventListener("click", (e) => { state.showGrid = !state.showGrid; e.currentTarget.classList.toggle("active", state.showGrid); });
   document.getElementById("btn-labels").addEventListener("click", (e) => { state.showLabels = !state.showLabels; e.currentTarget.classList.toggle("active", state.showLabels); });
   document.getElementById("btn-cmb").addEventListener("click", (e) => { state.showCMB = !state.showCMB; e.currentTarget.classList.toggle("active", state.showCMB); });
+  document.getElementById("btn-volumes").addEventListener("click", (e) => { state.showVolumes = !state.showVolumes; e.currentTarget.classList.toggle("active", state.showVolumes); });
+  document.getElementById("btn-bloom-toggle").addEventListener("click", (e) => { state.hdrBloom = !state.hdrBloom; e.currentTarget.classList.toggle("active", state.hdrBloom); });
+  document.getElementById("slider-bloom").addEventListener("input", (e) => {
+    state.bloomStrength = Number(e.target.value) / 100.0;
+    document.getElementById("val-bloom").textContent = `${e.target.value}%`;
+  });
+
+  function setCinemaMode(on) {
+    state.cinemaMode = on;
+    document.body.classList.toggle("cinema-mode", on);
+    document.getElementById("cinema-pill").classList.toggle("hidden", !on);
+    document.getElementById("btn-cinema").classList.toggle("pink-active", on);
+  }
+  document.getElementById("btn-cinema").addEventListener("click", () => setCinemaMode(!state.cinemaMode));
+  document.getElementById("btn-cinema-exit").addEventListener("click", () => setCinemaMode(false));
+  window.addEventListener("keydown", (e) => {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    if (e.key === "h" || e.key === "H") setCinemaMode(!state.cinemaMode);
+    if (e.key === "Escape" && state.cinemaMode) setCinemaMode(false);
+  });
 
   const warpLevels = [
     { speed: 0.0, label: "Time: Epoch" },
@@ -1256,6 +1347,8 @@
       const target = tab.dataset.tab;
       document.querySelectorAll(".panel-tab").forEach((t) => t.classList.toggle("active", t === tab));
       document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `pane-${target}`));
+      const pb = document.querySelector(".panel-body");
+      if (pb) pb.scrollTop = 0;
     });
   });
 
@@ -1286,7 +1379,8 @@
   let lastFrameMs = performance.now();
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.1, (now - lastFrameMs) / 1000.0);
+    const rawDt = (now - lastFrameMs) / 1000.0;
+    const dt = Math.min(0.1, rawDt);
     lastFrameMs = now;
 
     if (state.warpSpeed > 0) state.simTime += dt * state.warpSpeed;
@@ -1304,11 +1398,13 @@
       }
     }
 
-    state.uFocus += (state.targetUFocus - state.uFocus) * 0.16;
-    state.camDist += (state.targetCamDist - state.camDist) * 0.14;
+    // Frame-rate independent smooth camera & scale easing (snaps crisply on low-FPS software renderers!)
+    const easeK = rawDt > 0.20 ? 1.0 : (1.0 - Math.exp(-rawDt * 9.5));
+    state.uFocus += (state.targetUFocus - state.uFocus) * easeK;
+    state.camDist += (state.targetCamDist - state.camDist) * easeK;
     if (!state.dragging) {
-      state.yaw += (state.targetYaw - state.yaw) * 0.10;
-      state.pitch += (state.targetPitch - state.pitch) * 0.10;
+      state.yaw += (state.targetYaw - state.yaw) * easeK;
+      state.pitch += (state.targetPitch - state.pitch) * easeK;
     }
 
     const eye = [
@@ -1319,12 +1415,23 @@
     const proj = mat4Perspective((52 * Math.PI) / 180, widthCss / Math.max(heightCss, 1), 0.04, 120.0);
     const view = mat4LookAt(eye, [0, 0, 0], [0, 1, 0]);
     const mvp = mat4Mul(proj, view);
+    lastMvp = mvp;
 
-    gl.clearColor(0.043, 0.043, 0.051, 1.0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    // Begin HDR Scene FBO (falls back seamlessly to screen FBO if unavailable)
+    const useHdr = Boolean(hdrPipeline && hdrPipeline.ready && state.hdrBloom);
+    if (useHdr) {
+      hdrPipeline.beginScene();
+    } else {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0.012, 0.015, 0.026, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    }
 
-    // 1. Planck 2018 CMB Dome
-    if (state.showCMB && cmbTexReady && state.cmbAlpha > 0.01) {
+    // 1. Planck 2018 CMB Dome (physically scaled: deep velvet space inside Scales 1-5, radiant microwave sky at Cosmic Web / CMB Horizon!)
+    const cmbScaleFade = Math.max(0.0, Math.min(1.0, (state.uFocus - 16.5) / 3.8));
+    const effectiveCmbAlpha = state.cmbAlpha * (0.04 + 0.74 * cmbScaleFade * cmbScaleFade);
+    if (state.showCMB && cmbTexReady && effectiveCmbAlpha > 0.01) {
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.disable(gl.DEPTH_TEST);
@@ -1333,11 +1440,16 @@
       gl.uniformMatrix4fv(gl.getUniformLocation(cmbProg, "uMVP"), false, mvp);
       const cmbRad = state.linearMode ? 12.0 : Math.max(4.6, CMB_LOG_U * (18.0 / Math.max(state.uFocus, 1.4)) * 0.22);
       gl.uniform1f(gl.getUniformLocation(cmbProg, "uRadius"), Math.min(28.0, cmbRad));
-      gl.uniform1f(gl.getUniformLocation(cmbProg, "uAlpha"), state.cmbAlpha);
+      gl.uniform1f(gl.getUniformLocation(cmbProg, "uAlpha"), effectiveCmbAlpha);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, cmbTex);
       gl.uniform1i(gl.getUniformLocation(cmbProg, "uTex"), 0);
       gl.drawElements(gl.TRIANGLES, cmbSphere.count, gl.UNSIGNED_SHORT, 0);
+    }
+
+    // 1b. Living Cosmos v4.0 3D Volumetric Celestial Bodies (Rayleigh Earth, Solar Corona, Saturn Rings, Milky Way Spiral, Sgr A*)
+    if (state.showVolumes && celestialVolumes) {
+      celestialVolumes.render(mvp, eye, state.uFocus, state.linearMode, now * 0.001 + state.simTime, mapWorldPosition, state.landmarks);
     }
 
     // 2. Galactic Grid & Zone of Avoidance Bands
@@ -1404,8 +1516,15 @@
       gl.drawArrays(gl.POINTS, 0, telePtBuf.count);
     }
 
+    // 4b. Multi-Pass HDR Optical Bloom + ACES Filmic Tone Mapping Composite
+    if (useHdr) {
+      hdrPipeline.endSceneAndCompose(state.bloomStrength, 1.15);
+    }
+
     // 5. Crisp 2D Landmark Labels, Solar Lagrange Markers, 3D Geodesic Ruler & Active Reticle
     octx.clearRect(0, 0, widthCss, heightCss);
+    const padL = state.cinemaMode ? 24 : 280;
+    const padR = state.cinemaMode ? widthCss - 24 : widthCss - 335;
     if (state.showLabels && state.landmarks.length) {
       octx.font = "600 11px system-ui, sans-serif";
       const drawn = [];
@@ -1418,7 +1537,7 @@
         const [wx, wy, wz, vis] = mapWorldPosition(obj.ux, obj.uy, obj.uz, state.uFocus, state.linearMode);
         if (vis < 0.5) continue;
         const p = projectPoint(mvp, wx, wy, wz, widthCss, heightCss);
-        if (!p || p.sx < 280 || p.sx > widthCss - 335 || p.sy < 82 || p.sy > heightCss - 102) continue;
+        if (!p || p.sx < padL || p.sx > padR || p.sy < 82 || p.sy > heightCss - 102) continue;
         let overlap = false;
         for (const d of drawn) {
           if (Math.abs(d.sx - p.sx) < 118 && Math.abs(d.sy - p.sy) < 22) { overlap = true; break; }

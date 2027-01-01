@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nuclide Research ||| · Living Cosmos v3.0 3D Universe Observatory</title>
+  <title>Nuclide Research ||| · Living Cosmos v4.0 3D Universe Observatory</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -11,12 +11,17 @@
   <canvas id="universe-canvas" aria-label="Interactive 3D Multi-Scale Universe Map"></canvas>
   <canvas id="overlay-canvas" aria-hidden="true"></canvas>
 
-  <div id="status-banner" class="status-banner">Loading 8-Scale Space Data Lake &amp; Living Cosmos v3.0 WebGL2 Engine...</div>
+  <div id="status-banner" class="status-banner">Loading 8-Scale Space Data Lake &amp; Living Cosmos v4.0 HDR WebGL2 Engine...</div>
+
+  <div id="cinema-pill" class="cinema-pill hidden">
+    <span id="cinema-caption" class="cinema-caption">Scale 6: Cosmic Web</span>
+    <button id="btn-cinema-exit" class="mini-pill active" type="button">Exit Cinema (H)</button>
+  </div>
 
   <header class="topbar">
     <div class="brand-wrap">
       <div class="brand-mark">Nuclide Research <span class="tri-bar-b">|</span><span class="tri-bar-w">|</span><span class="tri-bar-p">|</span></div>
-      <div class="brand-sub">Living Cosmos v3.0 · 10^4 m to 45.35 Gly</div>
+      <div class="brand-sub">Living Cosmos v4.0 HDR · 10^4 m to 45.35 Gly</div>
     </div>
 
     <div class="search-box">
@@ -26,6 +31,7 @@
 
     <div class="top-actions">
       <button id="btn-voyage" class="hud-btn voyage-btn" type="button" title="Start choreographed 10-chapter Powers of Ten flythrough from Earth orbit to Planck CMB">Cosmic Voyage</button>
+      <button id="btn-cinema" class="hud-btn" type="button" title="Toggle full-bleed Cinema Mode (Shortcut: H)">Cinema</button>
       <button id="btn-ruler" class="hud-btn" type="button" title="Toggle 3D Euclidean Distance & Light-Travel Ruler between any two cosmic objects">Ruler: Off</button>
       <button id="btn-audio" class="hud-btn" type="button" title="Toggle real-data Web Audio sonification (Planck CMB acoustic harmonics, pulsars, GW chirps)">Audio: Off</button>
       <button id="btn-mode-proj" class="hud-btn active" type="button" title="Toggle between continuous logarithmic 8-scale continuum and true linear 3D geometry">Log Continuum</button>
@@ -66,8 +72,18 @@
         <button id="btn-grid" class="hud-btn active" type="button">Galactic Grid</button>
         <button id="btn-labels" class="hud-btn active" type="button">Landmarks</button>
         <button id="btn-cmb" class="hud-btn active" type="button">Planck CMB</button>
+        <button id="btn-volumes" class="hud-btn active" type="button" title="3D Rayleigh Earth, Solar Corona, Saturn Rings, Milky Way Spiral & Sgr A*">3D Volumes</button>
         <button id="btn-warp" class="hud-btn" type="button" title="Live orbital and Galactic rotation time warp">Time: Epoch</button>
+        <button id="btn-bloom-toggle" class="hud-btn active" type="button" title="Multi-pass HDR ACES Optical Telescope Bloom">HDR Bloom</button>
       </div>
+    </div>
+
+    <div class="control-row">
+      <div class="control-label">
+        <span>Optical Bloom</span>
+        <span id="val-bloom" class="mono-val">85%</span>
+      </div>
+      <input id="slider-bloom" type="range" min="0" max="150" value="85" aria-label="HDR Optical Telescope Bloom Strength">
     </div>
 
     <div class="control-row">
@@ -241,6 +257,7 @@
     </div>
   </footer>
 
+  <script src="graphics_v4.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

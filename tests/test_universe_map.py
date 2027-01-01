@@ -170,6 +170,9 @@ def test_living_cosmos_web_bundle_and_sympy_receipt():
     assert v3["kirkwood_summary"]["3:1"]["depletion_pct"] > 75.0
     assert v3["kirkwood_summary"]["2:1"]["depletion_pct"] > 75.0
 
+    gfx = (ROOT / "web" / "graphics_v4.js").read_text(encoding="utf-8")
+    assert "HDRBloomPipeline" in gfx and "CelestialVolumeRenderer" in gfx and "acesFilmic" in gfx
+
 
 def test_deep_astrophysics_kernels_u7_to_u10():
     from universe_map.physics import (

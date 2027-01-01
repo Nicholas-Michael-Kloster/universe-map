@@ -796,6 +796,42 @@ input[type="range"] {
   line-height: 1.45;
 }
 
+/* Living Cosmos v4.0 Cinema Mode */
+.cinema-pill {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(8, 10, 16, 0.78);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(96, 165, 250, 0.42);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+
+.cinema-pill.hidden {
+  display: none;
+}
+
+.cinema-caption {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+}
+
+body.cinema-mode .topbar,
+body.cinema-mode .left-rail,
+body.cinema-mode .right-panel,
+body.cinema-mode .bottom-dock {
+  display: none !important;
+}
+
 .mobile-only {
   display: none;
 }

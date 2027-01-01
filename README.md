@@ -1,6 +1,6 @@
-# Nuclide Research ||| Multi-Scale Universe Map (`Living Cosmos v3.0`)
+# Nuclide Research ||| Multi-Scale Universe Map (`Living Cosmos v4.0 HDR`)
 
-Unified `8`-scale astrometric data lake (`361,119` local cosmic objects + `1,934,187`-row / `2.00+ GiB` Drive deep archive from `10^4 m` Earth orbit to the `45.355 Gly` ESA Planck 2018 CMB horizon), `10`-theorem `SymPy` formal proof packet (`U1..U10`, `0` symbolic residual), `5` Obsidian Optical Studio cosmological atlas plates, and a zero-CDN hardware `WebGL2` **Living Cosmos v3.0** 3D Observatory.
+Unified `8`-scale astrometric data lake (`361,119` local cosmic objects + `1,934,187`-row / `2.00+ GiB` Drive deep archive from `10^4 m` Earth orbit to the `45.355 Gly` ESA Planck 2018 CMB horizon), `10`-theorem `SymPy` formal proof packet (`U1..U10`, `0` symbolic residual), `5` Obsidian Optical Studio cosmological atlas plates, and a zero-CDN **Living Cosmos v4.0 HDR** multi-pass `WebGL2` 3D Observatory.
 
 Mapping the observable universe inside a single coordinate engine faces concrete physical and numerical barriers: `22` orders of magnitude in radial distance break standard `float32` depth buffers, while optical/NIR extragalactic surveys suffer systematic voids behind Milky Way dust (`|b| < 10 deg`, the Zone of Avoidance) and Lutz-Kelker parallax bias (`SNR < 5`). This repository pairs an `ICRS / Galactic / Supergalactic / Planck18 LambdaCDM` SQLite + Apache Parquet pipeline with bijective radial log-compression (`u(r) = log10(1 + r / r_0)`), live `+/- 100 kyr` 3D stellar proper-motion drift, empirical `1.60M`-orbit Kirkwood resonance mapping, calibrated NASA JWST + Hubble sky footprints, a 3D geodesic distance & light-travel ruler, and a live Planck blackbody spectrum visualizer bundled right in `web/`.
 
@@ -27,6 +27,16 @@ Mapping the observable universe inside a single coordinate engine faces concrete
   | - CLI: stats/search/cone/shell   |   | - 1.7k JWST/HST, Ruler, Audio   |
   +----------------------------------+   +---------------------------------+
 ```
+
+## Live WebGL2 HDR Observatory Captures (`Living Cosmos v4.0`)
+
+| Scale 1: 3D Rayleigh Earth & `17,019` CelesTrak Orbits | Scale 2: Volumetric Sun Corona, Planets & Kirkwood Belt |
+| :---: | :---: |
+| ![Scale 1: 3D Rayleigh Earth & CelesTrak Orbits](media/v4_earth_rayleigh.webp) | ![Scale 2: Volumetric Sun Corona & Solar System](media/v4_solar_corona.webp) |
+
+| Scale 4: 4-Arm Milky Way, Sgr A* Kerr Ring & `+75 kyr` Drift | Scale 6: Full-Bleed Cinema Mode Cosmic Web & Planck CMB |
+| :---: | :---: |
+| ![Scale 4: Volumetric Milky Way Spiral & Sgr A*](media/v4_milky_way_sgra.webp) | ![Scale 6: Cosmic Web Full-Bleed Cinema Mode](media/v4_cosmic_web_cinema.webp) |
 
 ## Cosmological Atlas Plates (Generated Directly from Primary Data)
 
@@ -75,7 +85,11 @@ python3 -m venv .venv
 .venv/bin/universe-map serve --port 8790
 ```
 
-## Living Cosmos v3.0 Interactive Capabilities
+## Living Cosmos v4.0 HDR Graphics & Interactive Capabilities
+
+- **Multi-Pass HDR FBO Bloom & ACES Filmic Tone Mapping (`web/graphics_v4.js`):** Offscreen `RGBA16F` (automatic `RGBA8` fallback) scene FBO -> soft-knee bright-pass extraction -> dual-scale 9-tap separable Gaussian optical bloom -> Stephen Hill ACES Filmic RRT+ODT tone mapping + optical vignette + Jimenez interleaved gradient blue-noise dithering.
+- **Procedural 3D Volumetric Celestial Shaders:** 3D Rayleigh-scattered Planet Earth (continents, specular oceans, swirling clouds, golden nightside city lights, cyan atmospheric limb) in Scale 1; granulated Eddington limb-darkened Volumetric Sun, 3D shaded planets, tilted Saturn Cassini Rings, and translucent 120 AU Heliopause shell in Scale 2; Volumetric 4-Arm Milky Way Spiral Disk with golden bar, H-alpha nebulae, dark dust lanes, and a relativistic Doppler-beamed Kerr Black Hole shadow & photon ring at Sagittarius A* in Scale 4; plus optical depth-of-field scale-shedding Airy/4-point diffraction-spike stars.
+- **Cinema Mode (`H` key) & Direct 3D Click-to-Select:** Toggle full-bleed 100% viewport Cinema Mode or click any landmark directly in the 3D scene to fly there, plot its Planck spectrum, and trigger its audio signature.
 
 - **`+/- 100,000`-Year Deep-Time 3D Stellar Drift (`Theorem U7`):** Real Hipparcos & Gaia DR3 proper motions (`pm_ra`, `pm_dec`) and radial velocities propagate all `15` IAU constellations (`86` sticks) and `1,757` fast/nearby Gaia DR3 stars with luminous proper-motion trails across 200 millennia in real time.
 - **Solar System Kirkwood Gaps, Hildas, Jupiter L4/L5 Trojans & Kuiper TNOs (`Theorem U8`):** `6,500` real Kepler-propagated orbits sampled from our `1,604,187`-orbit MPCORB audit (measuring `-82.55%` empirical asteroid depletion at `3:1`, `-65.61%` at `5:2`, and `-80.71%` at `2:1`) plus Lagrange `L4/L5`, Earth-Sun `L2`, and Heliopause (`120 AU`) markers.
